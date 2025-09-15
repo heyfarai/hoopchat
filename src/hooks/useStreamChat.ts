@@ -1,35 +1,54 @@
 import { useCreateChatClient } from 'stream-chat-expo';
+import { StreamChat } from 'stream-chat';
 import { useEnhancedUserProfile } from './useEnhancedUserProfile';
 import { getDevUserId } from '../lib/dev-mode';
 import { mapUserToStreamChat } from '../lib/streamChat';
 
-// For MVP, we'll create a mock token function that returns empty string
-// This will trigger the authentication error we're already handling gracefully
-const getMockToken = async (): Promise<string> => {
-  // In production, this would call your server endpoint to generate a JWT token
-  // For now, return empty string to show the authentication is needed
-  return '';
+// Development token generator using secret key
+const generateDevToken = async (userId: string): Promise<string> => {
+  const apiKey = process.env.EXPO_PUBLIC_STREAMCHAT_ACCESS_KEY;
+  const secret = process.env.EXPO_PUBLIC_STREAMCHAT_ACCESS_SECRET;
+  
+  if (!apiKey || !secret) {
+    throw new Error('Stream Chat API key and secret are required');
+  }
+
+  try {
+    // Create server instance with secret to generate token
+    const serverClient = StreamChat.getInstance(apiKey, secret);
+    return serverClient.createToken(userId);
+  } catch (error) {
+    console.error('Token generation failed:', error);
+    throw error;
+  }
 };
 
 export const useStreamChat = () => {
   const userId = getDevUserId();
   const { data: userProfile, isLoading: profileLoading } = useEnhancedUserProfile(userId);
 
+  // Create token provider that uses the user ID
+  const tokenProvider = async () => {
+    if (!userProfile?.id) {
+      throw new Error('User ID not available for token generation');
+    }
+    return generateDevToken(userProfile.id);
+  };
+
   // Create Stream Chat client using the official hook
   const chatClient = useCreateChatClient({
     apiKey: process.env.EXPO_PUBLIC_STREAMCHAT_ACCESS_KEY || '',
-    userData: userProfile ? mapUserToStreamChat(userProfile) : { id: userId, name: 'Loading...' },
-    tokenOrProvider: getMockToken,
+    userData: userProfile ? (mapUserToStreamChat(userProfile) as any) : ({ id: userId, name: 'Loading...' } as any),
+    tokenOrProvider: tokenProvider,
   });
 
-  // For now, return a simplified interface that shows authentication is needed
   return {
     client: chatClient,
-    isConnected: false, // Always false until auth is properly configured
+    isConnected: !!chatClient,
     isConnecting: false,
-    error: 'Authentication required - please configure Stream Chat authentication',
+    error: null,
     isLoading: profileLoading,
-    teamChannel: null,
+    teamChannel: null, // We'll add channel logic later
     userProfile,
   };
 };
