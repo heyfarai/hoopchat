@@ -4,7 +4,8 @@ import { useTeamPlayers } from '../../hooks/useTeamPlayers';
 import { PlayerCard } from '../../components/PlayerCard';
 import { PlayerListItem } from '../../components/PlayerListItem';
 import { ContactModal } from '../../components/ContactModal';
-import { ParentContact } from '../../types';
+import { PlayerDetailModal } from '../../components/PlayerDetailModal';
+import { ParentContact, SanityPlayer } from '../../types';
 import { getDevTeamId } from '../../lib/dev-mode';
 
 type ViewMode = 'cards' | 'list';
@@ -13,6 +14,8 @@ export default function RosterTab() {
   const [viewMode, setViewMode] = useState<ViewMode>('cards');
   const [selectedContacts, setSelectedContacts] = useState<ParentContact[]>([]);
   const [contactModalVisible, setContactModalVisible] = useState(false);
+  const [selectedPlayer, setSelectedPlayer] = useState<SanityPlayer | null>(null);
+  const [playerDetailVisible, setPlayerDetailVisible] = useState(false);
 
   // Get team ID from environment variable
   const teamId = getDevTeamId();
@@ -23,9 +26,19 @@ export default function RosterTab() {
     setContactModalVisible(true);
   };
 
+  const handlePlayerPress = (player: SanityPlayer) => {
+    setSelectedPlayer(player);
+    setPlayerDetailVisible(true);
+  };
+
   const closeContactModal = () => {
     setContactModalVisible(false);
     setSelectedContacts([]);
+  };
+
+  const closePlayerDetailModal = () => {
+    setPlayerDetailVisible(false);
+    setSelectedPlayer(null);
   };
 
   if (isLoading) {
@@ -108,13 +121,14 @@ export default function RosterTab() {
           showsHorizontalScrollIndicator={false}
           snapToInterval={320}
           decelerationRate="fast"
-          className="flex-1 pt-4"
+          style={{ flex: 1, paddingTop: 16 }}
         >
           {players.map((player) => (
-            <View key={player._id} className="w-80">
+            <View key={player._id} style={{ width: 320 }}>
               <PlayerCard
                 player={player}
                 onContactPress={handleContactPress}
+                onPlayerPress={handlePlayerPress}
               />
             </View>
           ))}
@@ -127,6 +141,7 @@ export default function RosterTab() {
             <PlayerListItem
               player={item}
               onContactPress={handleContactPress}
+              onPlayerPress={handlePlayerPress}
             />
           )}
           className="flex-1"
@@ -139,6 +154,13 @@ export default function RosterTab() {
         visible={contactModalVisible}
         contacts={selectedContacts}
         onClose={closeContactModal}
+      />
+
+      {/* Player Detail Modal */}
+      <PlayerDetailModal
+        visible={playerDetailVisible}
+        player={selectedPlayer}
+        onClose={closePlayerDetailModal}
       />
     </View>
   );

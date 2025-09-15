@@ -4,15 +4,20 @@ import { SanityPlayer, ParentContact } from '../types';
 interface PlayerListItemProps {
   player: SanityPlayer;
   onContactPress: (contacts: ParentContact[]) => void;
+  onPlayerPress?: (player: SanityPlayer) => void;
 }
 
-export function PlayerListItem({ player, onContactPress }: PlayerListItemProps) {
+export function PlayerListItem({ player, onContactPress, onPlayerPress }: PlayerListItemProps) {
   const { firstName, lastName, position, jerseyNumber, parentContacts } = player;
   
   const hasParentContacts = parentContacts && parentContacts.length > 0;
 
   return (
-    <View className="bg-white border-b border-gray-200 px-4 py-3 flex-row items-center">
+    <TouchableOpacity 
+      onPress={() => onPlayerPress?.(player)}
+      className="bg-white border-b border-gray-200 px-4 py-3 flex-row items-center"
+      activeOpacity={0.7}
+    >
       {/* Avatar */}
       <View className="w-12 h-12 bg-orange-500 rounded-full items-center justify-center mr-3">
         <Text className="text-white text-sm font-bold">
@@ -56,7 +61,10 @@ export function PlayerListItem({ player, onContactPress }: PlayerListItemProps) 
       {/* Contact Button */}
       {hasParentContacts && (
         <TouchableOpacity
-          onPress={() => onContactPress(parentContacts)}
+          onPress={(e) => {
+            e.stopPropagation();
+            onContactPress(parentContacts);
+          }}
           className="bg-orange-500 rounded-lg px-3 py-2"
         >
           <Text className="text-white text-xs font-semibold">
@@ -64,6 +72,6 @@ export function PlayerListItem({ player, onContactPress }: PlayerListItemProps) 
           </Text>
         </TouchableOpacity>
       )}
-    </View>
+    </TouchableOpacity>
   );
 }

@@ -3,7 +3,18 @@
     "allow": [
       "Bash(find:*)",
       "Bash(tree:*)",
-      "Bash(npm ls:*)"
+      "Bash(npm ls:*)",
+      "Bash(git commit:*)",
+      "Bash(npm info:*)",
+      "Bash(watchman watch-del:*)",
+      "Bash(watchman watch-project:*)",
+      "Bash(grep:*)",
+      "Bash(cat:*)",
+      "Bash(npm start)",
+      "Bash(node:*)",
+      "mcp__ide__getDiagnostics",
+      "Bash(pkill:*)",
+      "Bash(npx expo start:*)"
     ],
     "deny": [],
     "ask": []

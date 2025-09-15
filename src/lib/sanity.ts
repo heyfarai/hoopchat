@@ -9,29 +9,82 @@ export const sanityClient = createClient({
 
 export const queries = {
   teamPlayers: (teamId: string, seasonId?: string) => {
-    const seasonFilter = seasonId ? `&& season._ref == "${seasonId}"` : '';
-    return `
-      *[_type == "roster" && team._ref == "${teamId}" ${seasonFilter}] {
-        _key,
-        jerseyNumber,
-        position,
-        status,
-        player-> {
+    // Rosters are embedded in team documents, not separate documents
+    if (seasonId) {
+      return `
+        *[_type == "team" && _id == "${teamId}"] {
           _id,
-          firstName,
-          lastName,
-          email,
-          phone,
-          parentContacts[] {
-            name,
-            relationship,
-            phone,
-            email,
-            isPrimary
+          name,
+          rosters[season._ref == "${seasonId}"] {
+            _key,
+            season-> {
+              _id,
+              name,
+              year
+            },
+            players[] {
+              _key,
+              jerseyNumber,
+              position,
+              status,
+              player-> {
+                _id,
+                firstName,
+                lastName,
+                name,
+                email,
+                phone,
+                personalInfo,
+                parentContacts[] {
+                  name,
+                  relationship,
+                  phone,
+                  email,
+                  isPrimary
+                }
+              }
+            }
           }
-        }
-      }
-    `;
+        }[0]
+      `;
+    } else {
+      return `
+        *[_type == "team" && _id == "${teamId}"] {
+          _id,
+          name,
+          rosters[] {
+            _key,
+            season-> {
+              _id,
+              name,
+              year
+            },
+            players[] {
+              _key,
+              jerseyNumber,
+              position,
+              status,
+              player-> {
+                _id,
+                firstName,
+                lastName,
+                name,
+                email,
+                phone,
+                personalInfo,
+                parentContacts[] {
+                  name,
+                  relationship,
+                  phone,
+                  email,
+                  isPrimary
+                }
+              }
+            }
+          }
+        }[0]
+      `;
+    }
   },
   
   teamEvents: (teamId: string, startDate?: string, endDate?: string) => {

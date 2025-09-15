@@ -10,6 +10,20 @@ interface RosterPlayer {
   player: SanityPlayer;
 }
 
+interface TeamWithRoster {
+  _id: string;
+  name: string;
+  rosters: Array<{
+    _key: string;
+    season: {
+      _id: string;
+      name: string;
+      year: number;
+    };
+    players: RosterPlayer[];
+  }>;
+}
+
 export const useTeamPlayers = (teamId: string, seasonId?: string) => {
   // Use active season from environment if not provided
   const activeSeasonId = seasonId || process.env.EXPO_PUBLIC_ACTIVE_SEASON_ID;
@@ -22,19 +36,30 @@ export const useTeamPlayers = (teamId: string, seasonId?: string) => {
       }
 
       const query = queries.teamPlayers(teamId, activeSeasonId);
-
+      console.log("useTeamPlayers: Query:", query);
       try {
-        const rosterPlayers = await sanityClient.fetch<RosterPlayer[]>(query);
+        const teamWithRoster = await sanityClient.fetch<TeamWithRoster>(query);
+        console.log("useTeamPlayers: Team with roster:", teamWithRoster);
+        
+        // Extract players from all rosters (or first roster if season-filtered)
+        const allPlayers: SanityPlayer[] = [];
+        
+        if (teamWithRoster?.rosters) {
+          for (const roster of teamWithRoster.rosters) {
+            if (roster.players) {
+              const rosterPlayers = roster.players.map((rosterPlayer) => ({
+                ...rosterPlayer.player,
+                jerseyNumber: rosterPlayer.jerseyNumber,
+                position: rosterPlayer.position,
+                status: rosterPlayer.status,
+              }));
+              allPlayers.push(...rosterPlayers);
+            }
+          }
+        }
 
-        // Transform roster players to match SanityPlayer interface
-        const players =
-          rosterPlayers?.map((rosterPlayer) => ({
-            ...rosterPlayer.player,
-            jerseyNumber: rosterPlayer.jerseyNumber,
-            position: rosterPlayer.position,
-          })) || [];
-
-        return players;
+        console.log("useTeamPlayers: Transformed players:", allPlayers);
+        return allPlayers;
       } catch (error) {
         console.error("useTeamPlayers: Error fetching players:", error);
         throw error;
