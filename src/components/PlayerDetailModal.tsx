@@ -1,4 +1,4 @@
-import { Modal, View, Text, TouchableOpacity, ScrollView, Linking } from 'react-native';
+import { Modal, View, Text, TouchableOpacity, ScrollView, Linking, StyleSheet } from 'react-native';
 import { SanityPlayer, ParentContact } from '../types';
 
 interface PlayerDetailModalProps {
@@ -32,41 +32,41 @@ export function PlayerDetailModal({ visible, player, onClose }: PlayerDetailModa
       presentationStyle="pageSheet"
       onRequestClose={onClose}
     >
-      <View className="flex-1 bg-gray-50">
+      <View style={styles.container}>
         {/* Header */}
-        <View className="bg-white border-b border-gray-200 px-4 py-3 pt-12">
-          <View className="flex-row items-center justify-between">
-            <Text className="text-xl font-bold text-gray-900">Player Details</Text>
+        <View style={styles.header}>
+          <View style={styles.headerContent}>
+            <Text style={styles.headerTitle}>Player Details</Text>
             <TouchableOpacity onPress={onClose}>
-              <Text className="text-orange-500 font-semibold text-lg">Done</Text>
+              <Text style={styles.doneButton}>Done</Text>
             </TouchableOpacity>
           </View>
         </View>
 
-        <ScrollView className="flex-1">
+        <ScrollView style={styles.scrollContainer}>
           {/* Player Profile Card */}
-          <View className="bg-white mx-4 mt-4 rounded-xl shadow-sm p-6">
+          <View style={styles.profileCard}>
             {/* Avatar and Basic Info */}
-            <View className="items-center mb-6">
-              <View className="w-24 h-24 bg-orange-500 rounded-full items-center justify-center mb-3">
-                <Text className="text-white text-3xl font-bold">
-                  {firstName[0]}{lastName[0]}
+            <View style={styles.profileHeader}>
+              <View style={styles.avatar}>
+                <Text style={styles.avatarText}>
+                  {firstName?.[0] || 'N'}{lastName?.[0] || 'A'}
                 </Text>
               </View>
               
-              <Text className="text-2xl font-bold text-gray-900 mb-1">
-                {firstName} {lastName}
+              <Text style={styles.playerName}>
+                {firstName || 'Unknown'} {lastName || 'Player'}
               </Text>
               
-              <View className="flex-row items-center space-x-3">
+              <View style={styles.playerMeta}>
                 {position && (
-                  <Text className="text-lg text-gray-600">
+                  <Text style={styles.position}>
                     {position}
                   </Text>
                 )}
-                {jerseyNumber && (
-                  <View className="bg-purple-600 rounded-full px-3 py-1">
-                    <Text className="text-white text-sm font-bold">#{jerseyNumber}</Text>
+                {jerseyNumber !== undefined && jerseyNumber !== null && (
+                  <View style={styles.jerseyBadge}>
+                    <Text style={styles.jerseyText}>#{jerseyNumber}</Text>
                   </View>
                 )}
               </View>
@@ -74,105 +74,105 @@ export function PlayerDetailModal({ visible, player, onClose }: PlayerDetailModa
 
             {/* Player Direct Contact */}
             {(email || phone) && (
-              <>
-                <View className="border-t border-gray-200 pt-4 mb-4">
-                  <Text className="text-lg font-semibold text-gray-900 mb-3">
+              <View style={styles.section}>
+                <View style={styles.sectionHeader}>
+                  <Text style={styles.sectionTitle}>
                     Direct Contact
                   </Text>
-                  
-                  <View className="space-y-3">
-                    {phone && (
-                      <View className="flex-row items-center justify-between">
-                        <Text className="text-gray-700 flex-1">📱 {phone}</Text>
-                        <View className="flex-row space-x-2">
-                          <TouchableOpacity
-                            onPress={() => handleCall(phone)}
-                            className="bg-green-500 rounded-lg px-3 py-2"
-                          >
-                            <Text className="text-white font-semibold text-sm">Call</Text>
-                          </TouchableOpacity>
-                          <TouchableOpacity
-                            onPress={() => handleSMS(phone)}
-                            className="bg-blue-500 rounded-lg px-3 py-2"
-                          >
-                            <Text className="text-white font-semibold text-sm">Text</Text>
-                          </TouchableOpacity>
-                        </View>
-                      </View>
-                    )}
-                    
-                    {email && (
-                      <View className="flex-row items-center justify-between">
-                        <Text className="text-gray-700 flex-1">📧 {email}</Text>
+                </View>
+                
+                <View style={styles.contactList}>
+                  {phone && (
+                    <View style={styles.contactItem}>
+                      <Text style={styles.contactLabel}>📱 {phone}</Text>
+                      <View style={styles.contactButtons}>
                         <TouchableOpacity
-                          onPress={() => handleEmail(email)}
-                          className="bg-gray-600 rounded-lg px-3 py-2"
+                          onPress={() => handleCall(phone)}
+                          style={[styles.actionButton, styles.callButton]}
                         >
-                          <Text className="text-white font-semibold text-sm">Email</Text>
+                          <Text style={styles.actionButtonText}>Call</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                          onPress={() => handleSMS(phone)}
+                          style={[styles.actionButton, styles.smsButton]}
+                        >
+                          <Text style={styles.actionButtonText}>Text</Text>
                         </TouchableOpacity>
                       </View>
-                    )}
-                  </View>
+                    </View>
+                  )}
+                  
+                  {email && (
+                    <View style={styles.contactItem}>
+                      <Text style={styles.contactLabel}>📧 {email}</Text>
+                      <TouchableOpacity
+                        onPress={() => handleEmail(email)}
+                        style={[styles.actionButton, styles.emailButton]}
+                      >
+                        <Text style={styles.actionButtonText}>Email</Text>
+                      </TouchableOpacity>
+                    </View>
+                  )}
                 </View>
-              </>
+              </View>
             )}
 
             {/* Parent/Guardian Contacts */}
             {hasParentContacts && (
-              <View className="border-t border-gray-200 pt-4">
-                <Text className="text-lg font-semibold text-gray-900 mb-3">
+              <View style={styles.section}>
+                <Text style={styles.sectionTitle}>
                   Parent/Guardian Contacts
                 </Text>
                 
-                <View className="space-y-4">
+                <View style={styles.contactList}>
                   {parentContacts.map((contact, index) => (
-                    <View key={`${contact.name}-${index}`} className="bg-gray-50 rounded-lg p-4">
-                      <View className="flex-row items-center justify-between mb-2">
-                        <Text className="text-lg font-semibold text-gray-900">
+                    <View key={`${contact.name}-${index}`} style={styles.parentContact}>
+                      <View style={styles.parentHeader}>
+                        <Text style={styles.parentName}>
                           {contact.name}
                         </Text>
                         {contact.isPrimary && (
-                          <View className="bg-orange-500 rounded px-2 py-1">
-                            <Text className="text-white text-xs font-bold">PRIMARY</Text>
+                          <View style={styles.primaryBadge}>
+                            <Text style={styles.primaryText}>PRIMARY</Text>
                           </View>
                         )}
                       </View>
                       
                       {contact.relationship && (
-                        <Text className="text-gray-600 text-sm mb-3 capitalize">
+                        <Text style={styles.relationship}>
                           {contact.relationship.replace('_', ' ')}
                         </Text>
                       )}
                       
-                      <View className="space-y-2">
+                      <View style={styles.contactList}>
                         {contact.phone && (
-                          <View className="flex-row items-center justify-between">
-                            <Text className="text-gray-700 flex-1">📱 {contact.phone}</Text>
-                            <View className="flex-row space-x-2">
+                          <View style={styles.contactItem}>
+                            <Text style={styles.contactLabel}>📱 {contact.phone}</Text>
+                            <View style={styles.contactButtons}>
                               <TouchableOpacity
                                 onPress={() => handleCall(contact.phone)}
-                                className="bg-green-500 rounded-lg px-3 py-1"
+                                style={[styles.actionButton, styles.callButton]}
                               >
-                                <Text className="text-white font-semibold text-xs">Call</Text>
+                                <Text style={styles.actionButtonText}>Call</Text>
                               </TouchableOpacity>
                               <TouchableOpacity
                                 onPress={() => handleSMS(contact.phone)}
-                                className="bg-blue-500 rounded-lg px-3 py-1"
+                                style={[styles.actionButton, styles.smsButton]}
                               >
-                                <Text className="text-white font-semibold text-xs">Text</Text>
+                                <Text style={styles.actionButtonText}>Text</Text>
                               </TouchableOpacity>
                             </View>
                           </View>
                         )}
                         
                         {contact.email && (
-                          <View className="flex-row items-center justify-between">
-                            <Text className="text-gray-700 flex-1">📧 {contact.email}</Text>
+                          <View style={styles.contactItem}>
+                            <Text style={styles.contactLabel}>📧 {contact.email}</Text>
                             <TouchableOpacity
                               onPress={() => handleEmail(contact.email)}
-                              className="bg-gray-600 rounded-lg px-3 py-1"
+                              style={[styles.actionButton, styles.emailButton]}
                             >
-                              <Text className="text-white font-semibold text-xs">Email</Text>
+                              <Text style={styles.actionButtonText}>Email</Text>
                             </TouchableOpacity>
                           </View>
                         )}
@@ -185,9 +185,184 @@ export function PlayerDetailModal({ visible, player, onClose }: PlayerDetailModa
           </View>
 
           {/* Bottom Spacing */}
-          <View className="h-8" />
+          <View style={styles.bottomSpacer} />
         </ScrollView>
       </View>
     </Modal>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#f9fafb',
+  },
+  header: {
+    backgroundColor: 'white',
+    borderBottomWidth: 1,
+    borderBottomColor: '#e5e7eb',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    paddingTop: 48,
+  },
+  headerContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  headerTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#111827',
+  },
+  doneButton: {
+    color: '#f97316',
+    fontWeight: '600',
+    fontSize: 18,
+  },
+  scrollContainer: {
+    flex: 1,
+  },
+  profileCard: {
+    backgroundColor: 'white',
+    marginHorizontal: 16,
+    marginTop: 16,
+    borderRadius: 12,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 4,
+    elevation: 2,
+    padding: 24,
+  },
+  profileHeader: {
+    alignItems: 'center',
+    marginBottom: 24,
+  },
+  avatar: {
+    width: 96,
+    height: 96,
+    backgroundColor: '#f97316',
+    borderRadius: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 12,
+  },
+  avatarText: {
+    color: 'white',
+    fontSize: 36,
+    fontWeight: 'bold',
+  },
+  playerName: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#111827',
+    marginBottom: 4,
+  },
+  playerMeta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  position: {
+    fontSize: 18,
+    color: '#6b7280',
+  },
+  jerseyBadge: {
+    backgroundColor: '#9333ea',
+    borderRadius: 16,
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+  },
+  jerseyText: {
+    color: 'white',
+    fontSize: 14,
+    fontWeight: 'bold',
+  },
+  section: {
+    borderTopWidth: 1,
+    borderTopColor: '#e5e7eb',
+    paddingTop: 16,
+    marginBottom: 16,
+  },
+  sectionHeader: {
+    marginBottom: 12,
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#111827',
+    marginBottom: 12,
+  },
+  contactList: {
+    gap: 12,
+  },
+  contactItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  contactLabel: {
+    flex: 1,
+    color: '#374151',
+  },
+  contactButtons: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  actionButton: {
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  callButton: {
+    backgroundColor: '#10b981',
+  },
+  smsButton: {
+    backgroundColor: '#3b82f6',
+  },
+  emailButton: {
+    backgroundColor: '#6b7280',
+  },
+  actionButtonText: {
+    color: 'white',
+    fontWeight: '600',
+    fontSize: 14,
+  },
+  parentContact: {
+    backgroundColor: '#f9fafb',
+    borderRadius: 8,
+    padding: 16,
+  },
+  parentHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 8,
+  },
+  parentName: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#111827',
+  },
+  primaryBadge: {
+    backgroundColor: '#f97316',
+    borderRadius: 8,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+  },
+  primaryText: {
+    color: 'white',
+    fontSize: 12,
+    fontWeight: 'bold',
+  },
+  relationship: {
+    color: '#6b7280',
+    fontSize: 14,
+    marginBottom: 12,
+    textTransform: 'capitalize',
+  },
+  bottomSpacer: {
+    height: 32,
+  },
+});

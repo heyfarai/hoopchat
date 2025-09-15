@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { SanityPlayer, ParentContact } from '../types';
 
 interface PlayerListItemProps {
@@ -15,43 +15,43 @@ export function PlayerListItem({ player, onContactPress, onPlayerPress }: Player
   return (
     <TouchableOpacity 
       onPress={() => onPlayerPress?.(player)}
-      className="bg-white border-b border-gray-200 px-4 py-3 flex-row items-center"
+      style={styles.container}
       activeOpacity={0.7}
     >
       {/* Avatar */}
-      <View className="w-12 h-12 bg-orange-500 rounded-full items-center justify-center mr-3">
-        <Text className="text-white text-sm font-bold">
-          {firstName[0]}{lastName[0]}
+      <View style={styles.avatar}>
+        <Text style={styles.avatarText}>
+          {firstName?.[0] || 'N'}{lastName?.[0] || 'A'}
         </Text>
       </View>
 
       {/* Player Info */}
-      <View className="flex-1 mr-3">
-        <View className="flex-row items-center mb-1">
-          <Text className="text-lg font-semibold text-gray-900 mr-2">
-            {firstName} {lastName}
+      <View style={styles.playerInfo}>
+        <View style={styles.nameRow}>
+          <Text style={styles.playerName}>
+            {firstName || 'Unknown'} {lastName || 'Player'}
           </Text>
-          {jerseyNumber && (
-            <View className="bg-purple-600 rounded px-2 py-1">
-              <Text className="text-white text-xs font-bold">#{jerseyNumber}</Text>
+          {jerseyNumber !== undefined && jerseyNumber !== null && (
+            <View style={styles.jerseyBadge}>
+              <Text style={styles.jerseyText}>#{jerseyNumber}</Text>
             </View>
           )}
         </View>
         
         {position && (
-          <Text className="text-gray-600 text-sm">
+          <Text style={styles.position}>
             {position}
           </Text>
         )}
         
-        <View className="flex-row space-x-4 mt-1">
+        <View style={styles.contactRow}>
           {player.email && (
-            <Text className="text-gray-500 text-xs">
+            <Text style={styles.contactInfo}>
               📧 {player.email}
             </Text>
           )}
           {player.phone && (
-            <Text className="text-gray-500 text-xs">
+            <Text style={styles.contactInfo}>
               📱 {player.phone}
             </Text>
           )}
@@ -65,9 +65,9 @@ export function PlayerListItem({ player, onContactPress, onPlayerPress }: Player
             e.stopPropagation();
             onContactPress(parentContacts);
           }}
-          className="bg-orange-500 rounded-lg px-3 py-2"
+          style={styles.contactButton}
         >
-          <Text className="text-white text-xs font-semibold">
+          <Text style={styles.contactButtonText}>
             Contact
           </Text>
         </TouchableOpacity>
@@ -75,3 +75,79 @@ export function PlayerListItem({ player, onContactPress, onPlayerPress }: Player
     </TouchableOpacity>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    backgroundColor: 'white',
+    borderBottomWidth: 1,
+    borderBottomColor: '#e5e7eb',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  avatar: {
+    width: 48,
+    height: 48,
+    backgroundColor: '#f97316',
+    borderRadius: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 12,
+  },
+  avatarText: {
+    color: 'white',
+    fontSize: 14,
+    fontWeight: 'bold',
+  },
+  playerInfo: {
+    flex: 1,
+    marginRight: 12,
+  },
+  nameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 4,
+  },
+  playerName: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#111827',
+    marginRight: 8,
+  },
+  jerseyBadge: {
+    backgroundColor: '#9333ea',
+    borderRadius: 8,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+  },
+  jerseyText: {
+    color: 'white',
+    fontSize: 12,
+    fontWeight: 'bold',
+  },
+  position: {
+    fontSize: 14,
+    color: '#6b7280',
+    marginBottom: 4,
+  },
+  contactRow: {
+    flexDirection: 'row',
+    gap: 16,
+  },
+  contactInfo: {
+    fontSize: 12,
+    color: '#9ca3af',
+  },
+  contactButton: {
+    backgroundColor: '#f97316',
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  contactButtonText: {
+    color: 'white',
+    fontSize: 12,
+    fontWeight: '600',
+  },
+});

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View, Text, TouchableOpacity, FlatList, ActivityIndicator, ScrollView } from 'react-native';
+import { View, Text, TouchableOpacity, FlatList, ActivityIndicator, ScrollView, StyleSheet } from 'react-native';
 import { useTeamPlayers } from '../../hooks/useTeamPlayers';
 import { PlayerCard } from '../../components/PlayerCard';
 import { PlayerListItem } from '../../components/PlayerListItem';
@@ -11,7 +11,7 @@ import { getDevTeamId } from '../../lib/dev-mode';
 type ViewMode = 'cards' | 'list';
 
 export default function RosterTab() {
-  const [viewMode, setViewMode] = useState<ViewMode>('cards');
+  const [viewMode, setViewMode] = useState<ViewMode>('list');
   const [selectedContacts, setSelectedContacts] = useState<ParentContact[]>([]);
   const [contactModalVisible, setContactModalVisible] = useState(false);
   const [selectedPlayer, setSelectedPlayer] = useState<SanityPlayer | null>(null);
@@ -43,18 +43,18 @@ export default function RosterTab() {
 
   if (isLoading) {
     return (
-      <View className="flex-1 items-center justify-center bg-gray-50">
+      <View style={styles.loadingContainer}>
         <ActivityIndicator size="large" color="#f97316" />
-        <Text className="mt-2 text-gray-600">Loading roster...</Text>
+        <Text style={styles.loadingText}>Loading roster...</Text>
       </View>
     );
   }
 
   if (error) {
     return (
-      <View className="flex-1 items-center justify-center bg-gray-50 px-4">
-        <Text className="text-xl font-bold text-gray-900 mb-2">Error Loading Roster</Text>
-        <Text className="text-gray-600 text-center">
+      <View style={styles.errorContainer}>
+        <Text style={styles.errorTitle}>Error Loading Roster</Text>
+        <Text style={styles.errorMessage}>
           Unable to load team roster. Please check your connection and try again.
         </Text>
       </View>
@@ -62,56 +62,56 @@ export default function RosterTab() {
   }
 
   return (
-    <View className="flex-1 bg-gray-50">
+    <View style={styles.container}>
       {/* Header */}
-      <View className="bg-white border-b border-gray-200 px-4 py-3 pt-12">
-        <View className="flex-row items-center justify-between">
-          <Text className="text-2xl font-bold text-gray-900">Team Roster</Text>
+      <View style={styles.header}>
+        <View style={styles.headerContent}>
+          <Text style={styles.title}>Team Roster</Text>
           
           {/* View Toggle */}
-          <View className="flex-row bg-gray-100 rounded-lg p-1">
+          <View style={styles.toggleContainer}>
             <TouchableOpacity
               onPress={() => setViewMode('cards')}
-              className={`px-4 py-2 rounded-md ${
-                viewMode === 'cards' ? 'bg-orange-500' : 'bg-transparent'
-              }`}
+              style={[
+                styles.toggleButton,
+                viewMode === 'cards' && styles.toggleButtonActive
+              ]}
             >
-              <Text
-                className={`text-sm font-medium ${
-                  viewMode === 'cards' ? 'text-white' : 'text-gray-600'
-                }`}
-              >
+              <Text style={[
+                styles.toggleText,
+                viewMode === 'cards' && styles.toggleTextActive
+              ]}>
                 Cards
               </Text>
             </TouchableOpacity>
             
             <TouchableOpacity
               onPress={() => setViewMode('list')}
-              className={`px-4 py-2 rounded-md ${
-                viewMode === 'list' ? 'bg-orange-500' : 'bg-transparent'
-              }`}
+              style={[
+                styles.toggleButton,
+                viewMode === 'list' && styles.toggleButtonActive
+              ]}
             >
-              <Text
-                className={`text-sm font-medium ${
-                  viewMode === 'list' ? 'text-white' : 'text-gray-600'
-                }`}
-              >
+              <Text style={[
+                styles.toggleText,
+                viewMode === 'list' && styles.toggleTextActive
+              ]}>
                 List
               </Text>
             </TouchableOpacity>
           </View>
         </View>
         
-        <Text className="text-gray-600 mt-1">
+        <Text style={styles.playerCount}>
           {players.length} {players.length === 1 ? 'player' : 'players'}
         </Text>
       </View>
 
       {/* Content */}
       {players.length === 0 ? (
-        <View className="flex-1 items-center justify-center px-4">
-          <Text className="text-xl font-bold text-gray-900 mb-2">No Players Found</Text>
-          <Text className="text-gray-600 text-center">
+        <View style={styles.emptyContainer}>
+          <Text style={styles.emptyTitle}>No Players Found</Text>
+          <Text style={styles.emptyMessage}>
             This team doesn't have any players yet. Check back later or contact your coach.
           </Text>
         </View>
@@ -121,10 +121,10 @@ export default function RosterTab() {
           showsHorizontalScrollIndicator={false}
           snapToInterval={320}
           decelerationRate="fast"
-          style={{ flex: 1, paddingTop: 16 }}
+          style={styles.cardsContainer}
         >
           {players.map((player) => (
-            <View key={player._id} style={{ width: 320 }}>
+            <View key={player._id} style={styles.cardWrapper}>
               <PlayerCard
                 player={player}
                 onContactPress={handleContactPress}
@@ -144,7 +144,7 @@ export default function RosterTab() {
               onPlayerPress={handlePlayerPress}
             />
           )}
-          className="flex-1"
+          style={styles.listContainer}
           showsVerticalScrollIndicator={false}
         />
       )}
@@ -165,3 +165,108 @@ export default function RosterTab() {
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#f9fafb',
+  },
+  loadingContainer: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#f9fafb',
+  },
+  loadingText: {
+    marginTop: 8,
+    color: '#6b7280',
+  },
+  errorContainer: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#f9fafb',
+    paddingHorizontal: 16,
+  },
+  errorTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#111827',
+    marginBottom: 8,
+  },
+  errorMessage: {
+    color: '#6b7280',
+    textAlign: 'center',
+  },
+  header: {
+    backgroundColor: 'white',
+    borderBottomWidth: 1,
+    borderBottomColor: '#e5e7eb',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    paddingTop: 48,
+  },
+  headerContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  title: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#111827',
+  },
+  toggleContainer: {
+    flexDirection: 'row',
+    backgroundColor: '#f3f4f6',
+    borderRadius: 8,
+    padding: 4,
+  },
+  toggleButton: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 6,
+    backgroundColor: 'transparent',
+  },
+  toggleButtonActive: {
+    backgroundColor: '#f97316',
+  },
+  toggleText: {
+    fontSize: 14,
+    fontWeight: '500',
+    color: '#6b7280',
+  },
+  toggleTextActive: {
+    color: 'white',
+  },
+  playerCount: {
+    color: '#6b7280',
+    marginTop: 4,
+  },
+  emptyContainer: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 16,
+  },
+  emptyTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#111827',
+    marginBottom: 8,
+  },
+  emptyMessage: {
+    color: '#6b7280',
+    textAlign: 'center',
+  },
+  cardsContainer: {
+    flex: 1,
+    paddingTop: 16,
+  },
+  cardWrapper: {
+    width: 320,
+  },
+  listContainer: {
+    flex: 1,
+  },
+});
