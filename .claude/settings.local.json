@@ -30,7 +30,8 @@
       "Bash(git add:*)",
       "Bash(git checkout:*)",
       "WebFetch(domain:getstream.io)",
-      "Bash(npm install:*)"
+      "Bash(npm install:*)",
+      "Bash(npm run typecheck:*)"
     ],
     "deny": [],
     "ask": []

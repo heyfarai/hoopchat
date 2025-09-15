@@ -1,41 +1,34 @@
-import { StreamChat } from 'stream-chat';
-import type { StreamChatGenerics } from 'stream-chat';
+import { StreamChat, User, Channel } from 'stream-chat';
 import { EnhancedUserProfile } from '../types';
 
-// Custom Stream Chat generics for type safety
-export interface HoopChatStreamTypes extends StreamChatGenerics {
-  userType: {
-    id: string;
-    name: string;
-    image?: string;
-    jerseyNumber?: number;
-    initials: string;
-    role: string;
-    teamId?: string;
-    isOnline?: boolean;
-  };
-  channelType: {
-    team_id: string;
-    basketball_context?: 'general' | 'game-planning' | 'announcements' | 'off-court';
-  };
+// Custom user type for HoopChat with basketball context
+export interface HoopChatUser {
+  id: string;
+  name: string;
+  image?: string;
+  jerseyNumber?: number;
+  initials: string;
+  role: string;
+  teamId?: string;
+  isOnline?: boolean;
 }
 
 // Stream Chat client singleton
-let chatClient: StreamChat<HoopChatStreamTypes> | null = null;
+let chatClient: StreamChat | null = null;
 
-export const getStreamChatClient = (): StreamChat<HoopChatStreamTypes> => {
+export const getStreamChatClient = (): StreamChat => {
   if (!chatClient) {
     const apiKey = process.env.EXPO_PUBLIC_STREAMCHAT_ACCESS_KEY;
     if (!apiKey) {
       throw new Error('EXPO_PUBLIC_STREAMCHAT_ACCESS_KEY is required');
     }
-    chatClient = StreamChat.getInstance<HoopChatStreamTypes>(apiKey);
+    chatClient = StreamChat.getInstance(apiKey);
   }
   return chatClient;
 };
 
 // Convert enhanced user profile to Stream Chat user
-export const mapUserToStreamChat = (profile: EnhancedUserProfile): HoopChatStreamTypes['userType'] => {
+export const mapUserToStreamChat = (profile: EnhancedUserProfile): HoopChatUser => {
   const initials = profile.displayName 
     ? profile.displayName.split(' ').map(n => n[0]).join('').toUpperCase()
     : 'UN';

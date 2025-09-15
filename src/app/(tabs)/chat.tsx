@@ -1,7 +1,6 @@
 import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
-import { Chat, Channel, MessageList, MessageInput, ChannelHeader } from 'stream-chat-expo';
+import { Chat, Channel, MessageList, MessageInput } from 'stream-chat-expo';
 import { useStreamChat } from '../../hooks/useStreamChat';
-import { JerseyAvatar } from '../../components/JerseyAvatar';
 
 export default function ChatTab() {
   const { 
@@ -73,24 +72,22 @@ export default function ChatTab() {
   }
 
   // Main chat interface
+  if (!teamChannel) {
+    return (
+      <View style={styles.loadingContainer}>
+        <ActivityIndicator size="large" color="#f97316" />
+        <Text style={styles.loadingText}>Loading channel...</Text>
+      </View>
+    );
+  }
+
   return (
     <View style={styles.container}>
-      <Chat client={client} style={styles.chatContainer}>
-        <Channel 
-          channel={teamChannel}
-          // Custom avatar component using jersey numbers
-          Avatar={() => (
-            <JerseyAvatar 
-              user={userProfile}
-              size="medium"
-              showOnlineStatus={true}
-            />
-          )}
-        >
+      <Chat client={client as any}>
+        <Channel channel={teamChannel as any}>
           <View style={styles.chatWrapper}>
             {/* Channel header with team context */}
             <View style={styles.headerContainer}>
-              <ChannelHeader />
               <Text style={styles.teamIndicator}>
                 Team Chat • General
               </Text>
