@@ -1,11 +1,12 @@
 import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
-import { Chat, Channel, MessageList, MessageInput } from 'stream-chat-expo';
+import { Chat, ChannelList } from 'stream-chat-expo';
 import { useStreamChat } from '../../hooks/useStreamChat';
+import { useRouter } from 'expo-router';
 
 export default function ChatTab() {
+  const router = useRouter();
   const { 
     client,
-    teamChannel,
     isLoading,
     isConnected,
     error,
@@ -49,18 +50,6 @@ export default function ChatTab() {
     );
   }
 
-  // No team channel state
-  if (!teamChannel && isConnected) {
-    return (
-      <View style={styles.noChannelContainer}>
-        <Text style={styles.noChannelTitle}>No Team Channel</Text>
-        <Text style={styles.noChannelMessage}>
-          You need to be part of a team to access chat
-        </Text>
-      </View>
-    );
-  }
-
   // Not connected state
   if (!isConnected || !client) {
     return (
@@ -71,35 +60,21 @@ export default function ChatTab() {
     );
   }
 
-  // Main chat interface
-  if (!teamChannel) {
-    return (
-      <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#f97316" />
-        <Text style={styles.loadingText}>Loading channel...</Text>
-      </View>
-    );
-  }
-
+  // Use Stream's built-in ChannelList component
   return (
     <View style={styles.container}>
       <Chat client={client as any}>
-        <Channel channel={teamChannel as any}>
-          <View style={styles.chatWrapper}>
-            {/* Channel header with team context */}
-            <View style={styles.headerContainer}>
-              <Text style={styles.teamIndicator}>
-                Team Chat • General
-              </Text>
-            </View>
-
-            {/* Message list */}
-            <MessageList />
-
-            {/* Message input */}
-            <MessageInput />
-          </View>
-        </Channel>
+        <ChannelList 
+          filters={{ 
+            type: 'team'
+          }}
+          sort={{ last_message_at: -1 }}
+          options={{ presence: true, state: true }}
+          onSelect={(channel) => {
+            console.log('Navigating to channel:', channel.data?.name, channel.id);
+            router.push(`/modals/channel?channelId=${channel.id}`);
+          }}
+        />
       </Chat>
     </View>
   );
@@ -121,15 +96,51 @@ const styles = StyleSheet.create({
     backgroundColor: 'white',
     borderBottomWidth: 1,
     borderBottomColor: '#e5e7eb',
+    paddingTop: 48, // Safe area top
+    paddingBottom: 8,
+  },
+  channelSelector: {
     paddingHorizontal: 16,
     paddingVertical: 8,
-    paddingTop: 48, // Safe area top
+  },
+  channelTab: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    marginRight: 8,
+    backgroundColor: '#f3f4f6',
+    borderRadius: 20,
+  },
+  activeChannelTab: {
+    backgroundColor: '#f97316',
+  },
+  channelIcon: {
+    fontSize: 16,
+    marginRight: 4,
+  },
+  channelName: {
+    fontSize: 14,
+    fontWeight: '500',
+    color: '#6b7280',
+  },
+  activeChannelName: {
+    color: 'white',
+  },
+  channelInfo: {
+    paddingHorizontal: 16,
+    paddingTop: 4,
   },
   teamIndicator: {
     fontSize: 12,
     color: '#f97316',
-    fontWeight: '500',
-    marginTop: 4,
+    fontWeight: '600',
+  },
+  channelDescription: {
+    fontSize: 11,
+    color: '#9ca3af',
+    fontStyle: 'italic',
+    marginTop: 2,
   },
   
   // Loading states

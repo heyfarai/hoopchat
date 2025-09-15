@@ -31,7 +31,11 @@
       "Bash(git checkout:*)",
       "WebFetch(domain:getstream.io)",
       "Bash(npm install:*)",
-      "Bash(npm run typecheck:*)"
+      "Bash(npm run typecheck:*)",
+      "Bash(brew install:*)",
+      "Bash(supabase:*)",
+      "mcp__supabase__deploy_edge_function",
+      "mcp__supabase__get_logs"
     ],
     "deny": [],
     "ask": []

@@ -395,3 +395,45 @@ HoopChat MVP Chat Implementation Plan │
 │ │
 │ This MVP approach focuses on getting core chat working solidly before adding basketball-specific features. │
 │ Jersey number avatars provide immediate basketball context without complexity.
+
+Stream Chat Production Requirements
+
+1. Real Stream Chat API Keys
+
+// Instead of hardcoded dev keys:
+const streamApiKey = Deno.env.get('STREAM_API_KEY') // Real production key
+const streamSecretKey = Deno.env.get('STREAM_SECRET_KEY') // Real production secret
+
+2. Proper JWT Signing
+
+// Instead of our dev approach:
+import { create, getNumericDate } from 'https://deno.land/x/djwt/mod.ts'
+
+const jwt = await create(
+{ alg: 'HS256', typ: 'JWT' },
+{
+user_id: userId,
+iat: getNumericDate(new Date()),
+exp: getNumericDate(new Date(Date.now() + 24 _ 60 _ 60 \* 1000))
+},
+streamSecretKey // Real secret for signing
+)
+
+3. Authentication Flow
+
+// Production should verify real user sessions:
+if (isDevelopmentMode()) {
+// Use service role like we do now
+} else {
+// Get real user from Supabase auth session
+const { data: { user } } = await supabaseClient.auth.getUser()
+if (!user) return unauthorized()
+userId = user.id
+}
+
+4. Environment Variables
+
+The production function would need:
+
+- Real Stream Chat API credentials from your Stream dashboard
+- Keep the same Supabase setup we already have
