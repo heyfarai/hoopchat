@@ -1,18 +1,16 @@
-import { useState, useEffect } from 'react';
-import { StreamChat, Channel } from 'stream-chat';
-import { useEnhancedUserProfile } from './useEnhancedUserProfile';
-import { useDevUserId } from './useDevUserId';
-import { isDevelopmentMode, onUserSwitch } from '../lib/dev-mode';
-import { 
-  getStreamChatClient, 
-  mapUserToStreamChat
-} from '../lib/streamChat';
-import { supabase } from '../lib/supabase';
+import { useState, useEffect } from "react";
+import { StreamChat, Channel } from "stream-chat";
+import { useEnhancedUserProfile } from "./useEnhancedUserProfile";
+import { useDevUserId } from "./useDevUserId";
+import { isDevelopmentMode, onUserSwitch } from "../lib/dev-mode";
+import { getStreamChatClient, mapUserToStreamChat } from "../lib/streamChat";
+import { supabase } from "../lib/supabase";
 
 export const useStreamChat = () => {
   const { userId, isLoading: userIdLoading } = useDevUserId();
-  const { data: userProfile, isLoading: profileLoading } = useEnhancedUserProfile(userId);
-  
+  const { data: userProfile, isLoading: profileLoading } =
+    useEnhancedUserProfile(userId);
+
   const [client, setClient] = useState<StreamChat | null>(null);
   const [isConnected, setIsConnected] = useState(false);
   const [isConnecting, setIsConnecting] = useState(false);
@@ -21,39 +19,48 @@ export const useStreamChat = () => {
   // Function to get Stream Chat token
   const getStreamToken = async () => {
     let authToken;
-    
+
     if (isDevelopmentMode()) {
       // In development mode, use service role key to authenticate with Supabase
-      authToken = process.env.EXPO_PUBLIC_SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+      authToken =
+        process.env.EXPO_PUBLIC_SUPABASE_SERVICE_ROLE_KEY ||
+        process.env.SUPABASE_SERVICE_ROLE_KEY;
       if (!authToken) {
-        throw new Error('Supabase service role key not configured for development');
+        throw new Error(
+          "Supabase service role key not configured for development"
+        );
       }
-      console.log('StreamChat: Using service role key for development authentication');
+      console.log(
+        "StreamChat: Using service role key for development authentication"
+      );
     } else {
       // Production flow: get user JWT token
-      const { data: { session } } = await supabase.auth.getSession();
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
       if (!session?.access_token) {
-        throw new Error('No authenticated session');
+        throw new Error("No authenticated session");
       }
       authToken = session.access_token;
     }
 
-    const requestBody = isDevelopmentMode() ? 
-      { userId: userProfile?.id } : 
-      {};
+    const requestBody = isDevelopmentMode() ? { userId: userProfile?.id } : {};
 
-    const response = await fetch(`${process.env.EXPO_PUBLIC_SUPABASE_URL}/functions/v1/stream-chat-token-simple`, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${authToken}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(requestBody),
-    });
+    const response = await fetch(
+      `${process.env.EXPO_PUBLIC_SUPABASE_URL}/functions/v1/stream-chat-token-simple`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${authToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(requestBody),
+      }
+    );
 
     if (!response.ok) {
       const errorData = await response.json();
-      throw new Error(errorData.error || 'Failed to get Stream Chat token');
+      throw new Error(errorData.error || "Failed to get Stream Chat token");
     }
 
     return await response.json();
@@ -70,30 +77,31 @@ export const useStreamChat = () => {
 
         // Get token from our backend (works in both dev and production)
         const { token } = await getStreamToken();
-        
+
         // Get Stream Chat client
         const streamClient = getStreamChatClient();
-        
+
         // Connect user to Stream Chat with real JWT token
         const streamUser = mapUserToStreamChat(userProfile);
-        console.log('StreamChat: Connecting authenticated user', streamUser);
-        console.log('StreamChat: About to call connectUser...');
-        
+        console.log("StreamChat: Connecting authenticated user", streamUser);
+        console.log("StreamChat: About to call connectUser...");
+
         try {
           await streamClient.connectUser(streamUser, token);
-          console.log('StreamChat: connectUser completed successfully');
+          console.log("StreamChat: connectUser completed successfully");
         } catch (connectError) {
-          console.error('StreamChat: connectUser failed:', connectError);
+          console.error("StreamChat: connectUser failed:", connectError);
           throw connectError;
         }
-        
+
         setClient(streamClient);
         setIsConnected(true);
-        console.log('StreamChat: ✅ Client connected! Channels configured via Stream dashboard.');
-
+        console.log(
+          "StreamChat: ✅ Client connected! Channels configured via Stream dashboard."
+        );
       } catch (err) {
-        console.error('Stream Chat connection error:', err);
-        setError((err as Error).message || 'Failed to connect to chat');
+        console.error("Stream Chat connection error:", err);
+        setError((err as Error).message || "Failed to connect to chat");
       } finally {
         setIsConnecting(false);
       }
@@ -105,14 +113,19 @@ export const useStreamChat = () => {
   // Listen for user switches and reconnect
   useEffect(() => {
     const unsubscribe = onUserSwitch(() => {
-      console.log('👂 useStreamChat: User switch detected, disconnecting current client...');
+      console.log(
+        "👂 useStreamChat: User switch detected, disconnecting current client..."
+      );
       if (client && isConnected) {
-        client.disconnectUser().then(() => {
-          console.log('StreamChat: Disconnected for user switch');
-          setClient(null);
-          setIsConnected(false);
-          // The connection useEffect will handle reconnection with new user
-        }).catch(console.error);
+        client
+          .disconnectUser()
+          .then(() => {
+            console.log("StreamChat: Disconnected for user switch");
+            setClient(null);
+            setIsConnected(false);
+            // The connection useEffect will handle reconnection with new user
+          })
+          .catch(console.error);
       }
     });
 
@@ -123,7 +136,7 @@ export const useStreamChat = () => {
   useEffect(() => {
     return () => {
       if (client && isConnected) {
-        console.log('StreamChat: Disconnecting client on unmount');
+        console.log("StreamChat: Disconnecting client on unmount");
         client.disconnectUser().catch(console.error);
       }
     };

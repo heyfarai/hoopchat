@@ -42,10 +42,18 @@ export default function ChannelScreen() {
             headerBackTitle: channel.data?.name || 'Channel'
           }} 
         />
-        <Thread
-          thread={thread}
-          onThreadDismount={() => setThread(null)}
-        />
+        <Chat client={client as any}>
+          <Channel 
+            channel={channel as any}
+            MessageAvatar={HoopChatAvatar}
+            threadList
+          >
+            <Thread
+              thread={thread}
+              onThreadDismount={() => setThread(null)}
+            />
+          </Channel>
+        </Chat>
       </View>
     );
   }

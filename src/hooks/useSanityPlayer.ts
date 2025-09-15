@@ -42,11 +42,9 @@ export const useSanityPlayer = (sanityPlayerId: string | null) => {
 
       try {
         const query = sanityPlayerQuery(sanityPlayerId);
-        console.log("useSanityPlayer: Query:", query);
-        
+
         const player = await sanityClient.fetch<SanityPlayerData | null>(query);
-        console.log("useSanityPlayer: Player data:", player);
-        
+
         return player;
       } catch (error) {
         console.error("useSanityPlayer: Error fetching player:", error);

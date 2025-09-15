@@ -36,14 +36,12 @@ export const useTeamPlayers = (teamId: string, seasonId?: string) => {
       }
 
       const query = queries.teamPlayers(teamId, activeSeasonId);
-      console.log("useTeamPlayers: Query:", query);
       try {
         const teamWithRoster = await sanityClient.fetch<TeamWithRoster>(query);
-        console.log("useTeamPlayers: Team with roster:", teamWithRoster);
-        
+
         // Extract players from all rosters (or first roster if season-filtered)
         const allPlayers: SanityPlayer[] = [];
-        
+
         if (teamWithRoster?.rosters) {
           for (const roster of teamWithRoster.rosters) {
             if (roster.players) {
@@ -58,7 +56,6 @@ export const useTeamPlayers = (teamId: string, seasonId?: string) => {
           }
         }
 
-        console.log("useTeamPlayers: Transformed players:", allPlayers);
         return allPlayers;
       } catch (error) {
         console.error("useTeamPlayers: Error fetching players:", error);

@@ -6,7 +6,7 @@ import {
 } from "../../hooks/useUserProfile";
 import { useEnhancedUserProfile } from "../../hooks/useEnhancedUserProfile";
 import { UserDisplayName } from "../../components/UserDisplayName";
-import { getDevUserId } from "../../lib/dev-mode";
+import { useDevUserId } from "../../hooks/useDevUserId";
 import {
   formatUserName,
   getUserDisplayRole,
@@ -14,7 +14,7 @@ import {
 import { formatGuardianRelationship } from "../../lib/guardianRelationships";
 
 export default function HomeTab() {
-  const userId = getDevUserId();
+  const { userId, isLoading: userIdLoading } = useDevUserId();
   const {
     data: profileWithRelationships,
     isLoading,
@@ -37,7 +37,7 @@ export default function HomeTab() {
     profileWithRelationships?.role === "guardian" ? userId : undefined
   );
 
-  if (isLoading || enhancedLoading) {
+  if (isLoading || enhancedLoading || userIdLoading) {
     return (
       <View style={styles.container}>
         <Text style={styles.title}>HoopChat</Text>

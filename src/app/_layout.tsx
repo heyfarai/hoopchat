@@ -2,6 +2,7 @@ import { Stack } from 'expo-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { OverlayProvider } from 'stream-chat-expo';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { DevUserToggle } from '../components/DevUserToggle';
 
 const queryClient = new QueryClient();
 
@@ -16,6 +17,7 @@ export default function RootLayout() {
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
             <Stack.Screen name="modals" options={{ presentation: 'modal' }} />
           </Stack>
+          <DevUserToggle />
         </OverlayProvider>
       </QueryClientProvider>
     </GestureHandlerRootView>

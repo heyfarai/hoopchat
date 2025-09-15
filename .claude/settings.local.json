@@ -36,7 +36,16 @@
       "Bash(supabase:*)",
       "mcp__supabase__deploy_edge_function",
       "mcp__supabase__get_logs",
-      "Bash(git reset:*)"
+      "Bash(git reset:*)",
+      "mcp__supabase__execute_sql",
+      "mcp__supabase__get_edge_function",
+      "Bash(npx expo install:*)",
+      "WebFetch(domain:docs.swmansion.com)",
+      "Bash(npx expo prebuild:*)",
+      "Bash(yarn install)",
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "WebFetch(domain:docs.expo.dev)",
+      "Bash(npx expo run:*)"
     ],
     "deny": [],
     "ask": []

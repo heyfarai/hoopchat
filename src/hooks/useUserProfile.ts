@@ -1,6 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "../lib/supabase";
-import { UserProfile, UserProfileWithRelationships, GuardianRelationship, TeamMembership } from "../types";
+import {
+  UserProfile,
+  UserProfileWithRelationships,
+  GuardianRelationship,
+  TeamMembership,
+} from "../types";
 
 // Basic profile hook
 export const useUserProfile = (userId?: string) => {
@@ -12,20 +17,20 @@ export const useUserProfile = (userId?: string) => {
       }
 
       try {
-        console.log("useUserProfile: Fetching profile for user ID:", userId);
-        
         const { data: profile, error: profileError } = await supabase
-          .from('profiles')
-          .select('*')
-          .eq('id', userId)
+          .from("profiles")
+          .select("*")
+          .eq("id", userId)
           .single();
-          
+
         if (profileError) {
-          console.error("useUserProfile: Error fetching user profile:", profileError);
+          console.error(
+            "useUserProfile: Error fetching user profile:",
+            profileError
+          );
           throw profileError;
         }
-        
-        console.log("useUserProfile: Profile data:", profile);
+
         return profile;
       } catch (error) {
         console.error("useUserProfile: Error fetching user:", error);
@@ -48,55 +53,75 @@ export const useUserProfileWithRelationships = (userId?: string) => {
       }
 
       try {
-        console.log("useUserProfileWithRelationships: Fetching comprehensive profile for user ID:", userId);
-        
+        console.log(
+          "useUserProfileWithRelationships: Fetching comprehensive profile for user ID:",
+          userId
+        );
+
         // Get base profile
         const { data: profile, error: profileError } = await supabase
-          .from('profiles')
-          .select('*')
-          .eq('id', userId)
+          .from("profiles")
+          .select("*")
+          .eq("id", userId)
           .single();
-          
+
         if (profileError) {
-          console.error("useUserProfileWithRelationships: Error fetching user profile:", profileError);
+          console.error(
+            "useUserProfileWithRelationships: Error fetching user profile:",
+            profileError
+          );
           throw profileError;
         }
 
         // Get guardian relationships where user is the guardian
-        const { data: guardianRelationships, error: guardianError } = await supabase
-          .from('guardian_relationships')
-          .select(`
+        const { data: guardianRelationships, error: guardianError } =
+          await supabase
+            .from("guardian_relationships")
+            .select(
+              `
             *,
             player:profiles!guardian_relationships_player_id_fkey(*)
-          `)
-          .eq('guardian_id', userId);
+          `
+            )
+            .eq("guardian_id", userId);
 
         if (guardianError) {
-          console.error("useUserProfileWithRelationships: Error fetching guardian relationships:", guardianError);
+          console.error(
+            "useUserProfileWithRelationships: Error fetching guardian relationships:",
+            guardianError
+          );
         }
 
         // Get player relationships where user is the player
         const { data: playerRelationships, error: playerError } = await supabase
-          .from('guardian_relationships')
-          .select(`
+          .from("guardian_relationships")
+          .select(
+            `
             *,
             guardian:profiles!guardian_relationships_guardian_id_fkey(*)
-          `)
-          .eq('player_id', userId);
+          `
+          )
+          .eq("player_id", userId);
 
         if (playerError) {
-          console.error("useUserProfileWithRelationships: Error fetching player relationships:", playerError);
+          console.error(
+            "useUserProfileWithRelationships: Error fetching player relationships:",
+            playerError
+          );
         }
 
         // Get team memberships
         const { data: teamMemberships, error: membershipError } = await supabase
-          .from('team_memberships')
-          .select('*')
-          .eq('user_id', userId)
-          .eq('is_active', true);
+          .from("team_memberships")
+          .select("*")
+          .eq("user_id", userId)
+          .eq("is_active", true);
 
         if (membershipError) {
-          console.error("useUserProfileWithRelationships: Error fetching team memberships:", membershipError);
+          console.error(
+            "useUserProfileWithRelationships: Error fetching team memberships:",
+            membershipError
+          );
         }
 
         const result: UserProfileWithRelationships = {
@@ -105,11 +130,17 @@ export const useUserProfileWithRelationships = (userId?: string) => {
           player_relationships: playerRelationships || [],
           team_memberships: teamMemberships || [],
         };
-        
-        console.log("useUserProfileWithRelationships: Comprehensive profile data:", result);
+
+        console.log(
+          "useUserProfileWithRelationships: Comprehensive profile data:",
+          result
+        );
         return result;
       } catch (error) {
-        console.error("useUserProfileWithRelationships: Error fetching user:", error);
+        console.error(
+          "useUserProfileWithRelationships: Error fetching user:",
+          error
+        );
         throw error;
       }
     },
@@ -129,14 +160,16 @@ export const usePlayerGuardians = (playerId?: string) => {
       }
 
       const { data, error } = await supabase
-        .from('guardian_relationships')
-        .select(`
+        .from("guardian_relationships")
+        .select(
+          `
           *,
           guardian:profiles!guardian_relationships_guardian_id_fkey(*)
-        `)
-        .eq('player_id', playerId)
-        .order('is_primary', { ascending: false })
-        .order('created_at', { ascending: true });
+        `
+        )
+        .eq("player_id", playerId)
+        .order("is_primary", { ascending: false })
+        .order("created_at", { ascending: true });
 
       if (error) {
         console.error("usePlayerGuardians: Error fetching guardians:", error);
@@ -161,14 +194,16 @@ export const useGuardianPlayers = (guardianId?: string) => {
       }
 
       const { data, error } = await supabase
-        .from('guardian_relationships')
-        .select(`
+        .from("guardian_relationships")
+        .select(
+          `
           *,
           player:profiles!guardian_relationships_player_id_fkey(*)
-        `)
-        .eq('guardian_id', guardianId)
-        .order('is_primary', { ascending: false })
-        .order('created_at', { ascending: true });
+        `
+        )
+        .eq("guardian_id", guardianId)
+        .order("is_primary", { ascending: false })
+        .order("created_at", { ascending: true });
 
       if (error) {
         console.error("useGuardianPlayers: Error fetching players:", error);
@@ -193,15 +228,17 @@ export const useTeamMembers = (teamId?: string) => {
       }
 
       const { data, error } = await supabase
-        .from('team_memberships')
-        .select(`
+        .from("team_memberships")
+        .select(
+          `
           *,
           user:profiles(*)
-        `)
-        .eq('team_id', teamId)
-        .eq('is_active', true)
-        .order('role')
-        .order('joined_at');
+        `
+        )
+        .eq("team_id", teamId)
+        .eq("is_active", true)
+        .order("role")
+        .order("joined_at");
 
       if (error) {
         console.error("useTeamMembers: Error fetching team members:", error);
