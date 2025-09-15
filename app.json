@@ -1,0 +1,32 @@
+{
+  "expo": {
+    "name": "HoopChat",
+    "slug": "hoopchat",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "scheme": "hoopchat",
+    "experiments": {
+      "typedRoutes": true
+    },
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.hoopchat.app"
+    },
+    "android": {
+      "edgeToEdgeEnabled": true,
+      "predictiveBackGestureEnabled": false,
+      "package": "com.hoopchat.app"
+    },
+    "web": {
+    },
+    "plugins": [
+      "expo-router"
+    ]
+  }
+}
