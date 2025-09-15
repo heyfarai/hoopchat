@@ -7,7 +7,8 @@ export default function TabLayout() {
         name="home"
         options={{
           title: 'Home',
-          tabBarIcon: () => null, // TODO: Add icons
+          tabBarIcon: () => null,
+          href: null, // Hide the home tab
         }}
       />
       <Tabs.Screen

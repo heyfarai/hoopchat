@@ -2,6 +2,7 @@
 export type UserRole = 'player' | 'coach' | 'staff' | 'guardian';
 export type GuardianType = 'parent' | 'family_member' | 'coach' | 'staff_member' | 'emergency_contact';
 export type TeamRole = 'player' | 'coach' | 'assistant_coach' | 'manager' | 'admin';
+export type RSVPResponse = 'going' | 'maybe' | 'not_going';
 
 export interface UserProfile {
   id: string;
@@ -186,4 +187,24 @@ export interface EnhancedPlayerWithGuardians extends EnhancedUserProfile {
 
 export interface EnhancedGuardianWithPlayers extends EnhancedUserProfile {
   players: (GuardianRelationship & { player: EnhancedUserProfile })[];
+}
+
+// RSVP types
+export interface EventRSVP {
+  id: string;
+  user_id: string;
+  sanity_event_id: string;
+  response: RSVPResponse;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CreateEventRSVPData {
+  user_id: string;
+  sanity_event_id: string;
+  response: RSVPResponse;
+}
+
+export interface UpdateEventRSVPData {
+  response: RSVPResponse;
 }

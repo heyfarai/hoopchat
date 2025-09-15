@@ -1,4 +1,4 @@
-import { Modal, View, Text, TouchableOpacity, FlatList, Linking } from 'react-native';
+import { Modal, View, Text, TouchableOpacity, FlatList, Linking, StyleSheet } from 'react-native';
 import { ParentContact } from '../types';
 
 interface ContactModalProps {
@@ -27,13 +27,13 @@ export function ContactModal({ visible, contacts, onClose }: ContactModalProps) 
       presentationStyle="pageSheet"
       onRequestClose={onClose}
     >
-      <View className="flex-1 bg-white">
+      <View style={styles.container}>
         {/* Header */}
-        <View className="bg-white border-b border-gray-200 px-4 py-3 pt-12">
-          <View className="flex-row items-center justify-between">
-            <Text className="text-xl font-bold text-gray-900">Parent Contacts</Text>
+        <View style={styles.header}>
+          <View style={styles.headerContent}>
+            <Text style={styles.headerTitle}>Parent Contacts</Text>
             <TouchableOpacity onPress={onClose}>
-              <Text className="text-orange-500 font-semibold">Done</Text>
+              <Text style={styles.doneButton}>Done</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -43,30 +43,30 @@ export function ContactModal({ visible, contacts, onClose }: ContactModalProps) 
           data={contacts}
           keyExtractor={(item, index) => `${item.name}-${index}`}
           renderItem={({ item }) => (
-            <View className="bg-white border-b border-gray-100 px-4 py-4">
-              <Text className="text-lg font-semibold text-gray-900 mb-1">
+            <View style={styles.contactItem}>
+              <Text style={styles.contactName}>
                 {item.name}
               </Text>
               {item.relationship && (
-                <Text className="text-gray-600 text-sm mb-3 capitalize">
+                <Text style={styles.relationship}>
                   {item.relationship.replace('_', ' ')}
                 </Text>
               )}
               
-              <View className="space-y-2">
+              <View style={styles.actionsContainer}>
                 {item.phone && (
-                  <View className="flex-row space-x-3">
+                  <View style={styles.phoneActions}>
                     <TouchableOpacity
                       onPress={() => handleCall(item.phone)}
-                      className="bg-green-500 rounded-lg px-4 py-2 flex-row items-center"
+                      style={[styles.actionButton, styles.callButton]}
                     >
-                      <Text className="text-white font-semibold">📞 Call</Text>
+                      <Text style={styles.actionButtonText}>📞 Call</Text>
                     </TouchableOpacity>
                     <TouchableOpacity
                       onPress={() => handleSMS(item.phone)}
-                      className="bg-blue-500 rounded-lg px-4 py-2 flex-row items-center"
+                      style={[styles.actionButton, styles.textButton]}
                     >
-                      <Text className="text-white font-semibold">💬 Text</Text>
+                      <Text style={styles.actionButtonText}>💬 Text</Text>
                     </TouchableOpacity>
                   </View>
                 )}
@@ -74,17 +74,98 @@ export function ContactModal({ visible, contacts, onClose }: ContactModalProps) 
                 {item.email && (
                   <TouchableOpacity
                     onPress={() => handleEmail(item.email)}
-                    className="bg-gray-600 rounded-lg px-4 py-2 self-start"
+                    style={[styles.actionButton, styles.emailButton]}
                   >
-                    <Text className="text-white font-semibold">📧 Email</Text>
+                    <Text style={styles.actionButtonText}>📧 Email</Text>
                   </TouchableOpacity>
                 )}
               </View>
             </View>
           )}
-          className="flex-1"
+          style={styles.list}
         />
       </View>
     </Modal>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: 'white',
+  },
+  header: {
+    backgroundColor: 'white',
+    borderBottomWidth: 1,
+    borderBottomColor: '#e5e7eb',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    paddingTop: 48,
+  },
+  headerContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  headerTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#111827',
+  },
+  doneButton: {
+    color: '#f97316',
+    fontWeight: '600',
+    fontSize: 18,
+  },
+  list: {
+    flex: 1,
+  },
+  contactItem: {
+    backgroundColor: 'white',
+    borderBottomWidth: 1,
+    borderBottomColor: '#f3f4f6',
+    paddingHorizontal: 16,
+    paddingVertical: 16,
+  },
+  contactName: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#111827',
+    marginBottom: 4,
+  },
+  relationship: {
+    color: '#6b7280',
+    fontSize: 14,
+    marginBottom: 12,
+    textTransform: 'capitalize',
+  },
+  actionsContainer: {
+    gap: 8,
+  },
+  phoneActions: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  actionButton: {
+    borderRadius: 8,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    alignItems: 'center',
+    flexDirection: 'row',
+  },
+  callButton: {
+    backgroundColor: '#10b981',
+  },
+  textButton: {
+    backgroundColor: '#3b82f6',
+  },
+  emailButton: {
+    backgroundColor: '#6b7280',
+    alignSelf: 'flex-start',
+  },
+  actionButtonText: {
+    color: 'white',
+    fontWeight: '600',
+    fontSize: 14,
+  },
+});
