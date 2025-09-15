@@ -5,7 +5,6 @@ import { useStreamChat } from '../../hooks/useStreamChat';
 import { useEffect, useState } from 'react';
 import { Channel as StreamChannel } from 'stream-chat';
 import { HoopChatAvatar } from '../../components/chat/HoopChatAvatar';
-import { HoopChatChannelHeader } from '../../components/chat/HoopChatChannelHeader';
 
 export default function ChannelScreen() {
   const { channelId } = useLocalSearchParams<{ channelId: string }>();
@@ -59,7 +58,6 @@ export default function ChannelScreen() {
           headerBackTitle: 'Chat'
         }} 
       />
-      <HoopChatChannelHeader channel={channel} />
       <Chat client={client as any}>
         <Channel 
           channel={channel as any}
