@@ -1,4 +1,4 @@
-import { StreamChat, User, Channel } from 'stream-chat';
+import { StreamChat, User } from 'stream-chat';
 import { EnhancedUserProfile } from '../types';
 
 // Custom user type for HoopChat with basketball context
@@ -43,48 +43,6 @@ export const mapUserToStreamChat = (profile: EnhancedUserProfile): HoopChatUser 
   };
 };
 
-// Basketball-specific channel types
-export type ChannelType = 'general' | 'announcements' | 'game-planning' | 'off-court' | 'coaches-only';
-
-// Channel configurations with basketball context
-export const CHANNEL_CONFIG = {
-  general: {
-    name: '🏀 General',
-    icon: '🏀',
-    description: 'Team-wide discussions and general chat',
-    allowedRoles: ['player', 'parent', 'coach', 'manager', 'admin']
-  },
-  announcements: {
-    name: '📢 Announcements', 
-    icon: '📢',
-    description: 'Important team announcements',
-    allowedRoles: ['coach', 'manager', 'admin']
-  },
-  'game-planning': {
-    name: '⚡ Game Planning',
-    icon: '⚡',
-    description: 'Strategy and game preparation',
-    allowedRoles: ['player', 'coach', 'manager', 'admin']
-  },
-  'off-court': {
-    name: '💬 Off Court',
-    icon: '💬', 
-    description: 'Casual conversations and team bonding',
-    allowedRoles: ['player', 'parent', 'coach', 'manager', 'admin']
-  },
-  'coaches-only': {
-    name: '👔 Coaches Only',
-    icon: '👔',
-    description: 'Private coaching staff discussions',
-    allowedRoles: ['coach', 'manager', 'admin']
-  }
-};
-
-// Generate team channel ID from team ID
-export const getTeamChannelId = (teamId: string, channelType: ChannelType = 'general'): string => {
-  return `team-${teamId}-${channelType}`;
-};
-
 // Connect user to Stream Chat
 export const connectUserToChat = async (profile: EnhancedUserProfile, token: string) => {
   const client = getStreamChatClient();
@@ -112,69 +70,6 @@ export const disconnectUserFromChat = async () => {
     console.error('StreamChat: Failed to disconnect user', error);
     throw error;
   }
-};
-
-// Check if user can access channel based on role
-export const canAccessChannel = (userRole: string, channelType: ChannelType): boolean => {
-  const config = CHANNEL_CONFIG[channelType];
-  return config.allowedRoles.includes(userRole);
-};
-
-// Create or get specific team channel
-export const createOrGetTeamChannel = async (teamId: string, channelType: ChannelType = 'general', userId?: string) => {
-  const client = getStreamChatClient();
-  const channelId = getTeamChannelId(teamId, channelType);
-  const config = CHANNEL_CONFIG[channelType];
-  
-  try {
-    const channelData: any = {
-      name: config.name,
-      team_id: teamId,
-      basketball_context: channelType,
-      channel_type: channelType,
-      description: config.description,
-      allowed_roles: config.allowedRoles,
-    };
-
-    // Add current user as member if provided
-    if (userId) {
-      channelData.members = [userId];
-    }
-    
-    const channel = client.channel('team', channelId, channelData);
-    
-    await channel.watch();
-    console.log('StreamChat: Team channel ready', channelId, 'with members:', channelData.members);
-    return channel;
-  } catch (error) {
-    console.error('StreamChat: Failed to create/get team channel', error);
-    throw error;
-  }
-};
-
-// Get all available channels for a team and user role
-export const getAvailableChannels = async (teamId: string, userRole: string, userId?: string) => {
-  const channels: Record<ChannelType, Channel | null> = {
-    general: null,
-    announcements: null,
-    'game-planning': null,
-    'off-court': null,
-    'coaches-only': null,
-  };
-
-  // Create channels the user can access
-  for (const [type, config] of Object.entries(CHANNEL_CONFIG)) {
-    const channelType = type as ChannelType;
-    if (canAccessChannel(userRole, channelType)) {
-      try {
-        channels[channelType] = await createOrGetTeamChannel(teamId, channelType, userId);
-      } catch (error) {
-        console.warn(`Failed to create ${channelType} channel:`, error);
-      }
-    }
-  }
-
-  return channels;
 };
 
 // Error handling with retry logic

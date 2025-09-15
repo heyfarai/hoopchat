@@ -1,32 +1,22 @@
 import { useState, useEffect } from 'react';
 import { StreamChat, Channel } from 'stream-chat';
 import { useEnhancedUserProfile } from './useEnhancedUserProfile';
-import { getDevUserId, isDevelopmentMode } from '../lib/dev-mode';
+import { useDevUserId } from './useDevUserId';
+import { isDevelopmentMode, onUserSwitch } from '../lib/dev-mode';
 import { 
   getStreamChatClient, 
-  getAvailableChannels, 
-  mapUserToStreamChat, 
-  ChannelType,
-  CHANNEL_CONFIG 
+  mapUserToStreamChat
 } from '../lib/streamChat';
 import { supabase } from '../lib/supabase';
 
 export const useStreamChat = () => {
-  const userId = getDevUserId();
+  const { userId, isLoading: userIdLoading } = useDevUserId();
   const { data: userProfile, isLoading: profileLoading } = useEnhancedUserProfile(userId);
   
   const [client, setClient] = useState<StreamChat | null>(null);
   const [isConnected, setIsConnected] = useState(false);
   const [isConnecting, setIsConnecting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [teamChannels, setTeamChannels] = useState<Record<ChannelType, Channel | null>>({
-    general: null,
-    announcements: null,
-    'game-planning': null,
-    'off-court': null,
-    'coaches-only': null,
-  });
-  const [activeChannel, setActiveChannel] = useState<ChannelType>('general');
 
   // Function to get Stream Chat token
   const getStreamToken = async () => {
@@ -71,7 +61,7 @@ export const useStreamChat = () => {
 
   // Connect to Stream Chat when user profile is loaded
   useEffect(() => {
-    if (!userProfile || profileLoading || isConnecting) return;
+    if (!userProfile || profileLoading || userIdLoading || isConnecting) return;
 
     const connectToStreamChat = async () => {
       try {
@@ -87,38 +77,19 @@ export const useStreamChat = () => {
         // Connect user to Stream Chat with real JWT token
         const streamUser = mapUserToStreamChat(userProfile);
         console.log('StreamChat: Connecting authenticated user', streamUser);
-        await streamClient.connectUser(streamUser, token);
+        console.log('StreamChat: About to call connectUser...');
+        
+        try {
+          await streamClient.connectUser(streamUser, token);
+          console.log('StreamChat: connectUser completed successfully');
+        } catch (connectError) {
+          console.error('StreamChat: connectUser failed:', connectError);
+          throw connectError;
+        }
         
         setClient(streamClient);
         setIsConnected(true);
-
-        // Create or get all available team channels - create a default team if no team_id
-        const teamId = userProfile.team_id || 'default-team';
-        console.log('StreamChat: Creating channels for team:', teamId, 'role:', userProfile.role);
-        
-        try {
-          const channels = await getAvailableChannels(teamId, userProfile.role, userProfile.id);
-          console.log('StreamChat: Created channels:', Object.keys(channels).filter(k => channels[k as ChannelType]));
-          console.log('StreamChat: Channel details:', channels);
-          setTeamChannels(channels);
-        } catch (channelError) {
-          console.error('StreamChat: Failed to create channels:', channelError);
-          // Fallback: create at least a general channel
-          try {
-            const { createOrGetTeamChannel } = await import('../lib/streamChat');
-            const generalChannel = await createOrGetTeamChannel(teamId, 'general', userProfile.id);
-            setTeamChannels({
-              general: generalChannel,
-              announcements: null,
-              'game-planning': null,
-              'off-court': null,
-              'coaches-only': null,
-            });
-            console.log('StreamChat: Created fallback general channel');
-          } catch (fallbackError) {
-            console.error('StreamChat: Failed to create fallback channel:', fallbackError);
-          }
-        }
+        console.log('StreamChat: ✅ Client connected! Channels configured via Stream dashboard.');
 
       } catch (err) {
         console.error('Stream Chat connection error:', err);
@@ -129,7 +100,24 @@ export const useStreamChat = () => {
     };
 
     connectToStreamChat();
-  }, [userProfile, profileLoading]);
+  }, [userProfile, profileLoading, userIdLoading, userId]);
+
+  // Listen for user switches and reconnect
+  useEffect(() => {
+    const unsubscribe = onUserSwitch(() => {
+      console.log('👂 useStreamChat: User switch detected, disconnecting current client...');
+      if (client && isConnected) {
+        client.disconnectUser().then(() => {
+          console.log('StreamChat: Disconnected for user switch');
+          setClient(null);
+          setIsConnected(false);
+          // The connection useEffect will handle reconnection with new user
+        }).catch(console.error);
+      }
+    });
+
+    return unsubscribe;
+  }, [client, isConnected]);
 
   // Cleanup on unmount - only disconnect when component unmounts completely
   useEffect(() => {
@@ -146,14 +134,7 @@ export const useStreamChat = () => {
     isConnected,
     isConnecting,
     error,
-    isLoading: profileLoading,
-    teamChannels,
-    activeChannel,
-    setActiveChannel,
-    currentChannel: teamChannels[activeChannel],
-    availableChannels: Object.keys(teamChannels).filter(
-      (type) => teamChannels[type as ChannelType] !== null
-    ) as ChannelType[],
+    isLoading: profileLoading || userIdLoading,
     userProfile,
   };
 };
