@@ -140,3 +140,258 @@ To activate the Supabase MCP server:
 - Use NativeWind for consistent styling (Tailwind classes)
 - Implement proper loading states and error handling for all network requests
 - Ensure all user actions respect team-based permissions via RLS policies
+
+## Profile Table Design
+
+Overview
+
+    Build a comprehensive user profiles system where basketball stats live in Sanity CMS and
+    authentication/relationships live in Supabase.
+
+    Database Schema Design
+
+    1. User Roles & Profiles Table
+
+    -- Core profiles table
+    CREATE TABLE profiles (
+      id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+      email TEXT,
+      first_name TEXT,
+      last_name TEXT,
+      phone TEXT,
+      team_id UUID,
+      role user_role_enum NOT NULL,
+      sanity_player_id TEXT, -- Links to Sanity player document
+      created_at TIMESTAMPTZ DEFAULT NOW(),
+      updated_at TIMESTAMPTZ DEFAULT NOW()
+    );
+
+    -- User roles enum
+    CREATE TYPE user_role_enum AS ENUM ('player', 'coach', 'staff', 'guardian');
+
+    2. Guardian Relationships Table
+
+    -- Guardian-player relationships
+    CREATE TABLE guardian_relationships (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      guardian_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+      player_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+      relationship_type guardian_type_enum NOT NULL,
+      is_primary BOOLEAN DEFAULT FALSE,
+      created_at TIMESTAMPTZ DEFAULT NOW(),
+      UNIQUE(guardian_id, player_id)
+    );
+
+    -- Guardian relationship types
+    CREATE TYPE guardian_type_enum AS ENUM ('parent', 'family_member', 'coach',
+    'staff_member', 'emergency_contact');
+
+    3. Team Membership Table
+
+    -- Team memberships (many-to-many)
+    CREATE TABLE team_memberships (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      user_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+      team_id UUID NOT NULL,
+      role team_role_enum NOT NULL,
+      is_active BOOLEAN DEFAULT TRUE,
+      joined_at TIMESTAMPTZ DEFAULT NOW(),
+      UNIQUE(user_id, team_id, role)
+    );
+
+    CREATE TYPE team_role_enum AS ENUM ('player', 'coach', 'assistant_coach', 'manager',
+    'admin');
+
+    Implementation Steps
+
+    1. Database Setup
+
+    - Create migration with user profiles tables and relationships
+    - Set up RLS policies for team-based access control
+    - Create indexes for performance
+
+    2. TypeScript Types
+
+    - Update existing types to include new user profile interfaces
+    - Create guardian relationship types
+    - Update Sanity types to work with Supabase profiles
+
+    3. Profile Management System
+
+    - Create/update useUserProfile hook for comprehensive profile data
+    - Build guardian relationship management functions
+    - Implement team membership utilities
+
+    4. Authentication Integration
+
+    - Update auth flows to create profiles automatically
+    - Ensure Sanity player data syncs with Supabase profiles
+    - Handle guardian invitation/approval workflow
+
+    5. Business Logic Constraints
+
+    - Enforce "every player must have at least one guardian" rule
+    - Implement guardian permission levels
+    - Create approval workflows for sensitive operations
+
+    6. UI Components
+
+    - Update existing player components to use new profile system
+    - Create guardian management interface
+    - Build team membership administration
+
+    Key Features
+
+    1. Player-Guardian Relationships: Every player must be connected to guardians
+    2. Role-Based Permissions: Different access levels based on user roles
+    3. Team-Based Access Control: RLS policies ensure users only see their team data
+    4. Flexible Guardian Types: Support for parents, coaches, staff, emergency contacts
+    5. Sanity Integration: Basketball stats/performance data remains in Sanity
+    6. Multi-Team Support: Users can belong to multiple teams with different roles
+
+HoopChat MVP Chat Implementation Plan │
+│ │
+│ Revised Focus: Core Chat Functionality First │
+│ │
+│ Based on senior dev feedback, implementing minimal viable chat with proper foundations, then iterating │
+│ based on usage patterns. │
+│ │
+│ Sprint 1: Stream Chat Foundation (1-2 days) │
+│ │
+│ 1.1 Stream Client Setup │
+│ │
+│ - File: src/lib/streamChat.ts - Stream Chat client initialization │
+│ - Integration: Use existing auth system for user tokens (investigate server-side token generation needs) │
+│ - Error Handling: Connection failures, offline scenarios, retry logic │
+│ - Testing: Basic connection and auth flow │
+│ │
+│ 1.2 Basic User Integration │
+│ │
+│ - Extend: EnhancedUserProfile with Stream Chat user mapping │
+│ - Avatar System: Jersey number avatars using existing UserDisplayName pattern │
+│ - Fallback: Initials for users without jersey numbers │
+│ - Online Status: Basic presence indication │
+│ │
+│ 1.3 Single Team Channel MVP │
+│ │
+│ - Channel: Create one #general team channel │
+│ - Members: Auto-add based on existing team_id from user profiles │
+│ - Basic Permissions: Team members can read/write │
+│ - Build, test, commit: Core chat infrastructure working │
+│ │
+│ Sprint 2: Core Chat UI (2-3 days) │
+│ │
+│ 2.1 Replace Chat Tab │
+│ │
+│ - File: Update src/app/(tabs)/chat.tsx with actual chat interface │
+│ - UI: Single channel view first, then expand to list view │
+│ - Components: Message list, input field, jersey number avatars │
+│ - Styling: Consistent with existing orange theme (#f97316) │
+│ │
+│ 2.2 Essential Components │
+│ │
+│ - JerseyAvatar: src/components/JerseyAvatar.tsx - Jersey number or initials │
+│ - MessageBubble: Custom styled message components │
+│ - ChannelHeader: Basic channel info display │
+│ - TypeScript: Proper interfaces for all Stream Chat integrations │
+│ │
+│ 2.3 State Management Decision │
+│ │
+│ - Choice: Integrate with existing React Query pattern (consistency with app) │
+│ - Hook: useStreamChat - single hook for chat state management │
+│ - Avoid: Multiple state management patterns (Context + Zustand confusion) │
+│ - Build, test, commit: Basic chat UI functional │
+│ │
+│ Sprint 3: Essential Features (2-3 days) │
+│ │
+│ 3.1 Channel List Interface │
+│ │
+│ - UI: Chat list with search bar, compose button │
+│ - Sections: Start with "Team Channels" section only │
+│ - Unread Badges: Basic unread message indicators │
+│ - Navigation: Channel selection and message view │
+│ │
+│ 3.2 Direct Messages Foundation │
+│ │
+│ - Feature: Basic 1-on-1 chat creation │
+│ - Integration: Use enhanced user profiles for member selection │
+│ - Permissions: Respect existing team membership system │
+│ - Jersey Numbers: Consistent avatar system across all chat types │
+│ │
+│ 3.3 Core Team Channels │
+│ │
+│ - Channels: #general, #announcements (coach-only posting) │
+│ - Auto-Creation: Based on user's team_id │
+│ - Permissions: Role-based using existing UserRole system │
+│ - Build, test, commit: Complete basic chat ecosystem │
+│ │
+│ Sprint 4: Iterate Based on Usage (ongoing) │
+│ │
+│ 4.1 Performance & Polish │
+│ │
+│ - Optimization: Message pagination, memory management │
+│ - Error Boundaries: Robust error handling for real-time features │
+│ - Loading States: Proper loading indicators throughout │
+│ - Push Notifications: Basic mention and DM notifications │
+│ │
+│ 4.2 Basketball-Specific Enhancements │
+│ │
+│ - Group Chats: "Starting Five", "Carpool Crew" (if users request) │
+│ - Channel Expansion: #game-planning, #off-court (based on engagement) │
+│ - Advanced Features: Only add if core usage is strong │
+│ │
+│ Technical Architecture Decisions │
+│ │
+│ Authentication Strategy │
+│ │
+│ // Start simple, evolve if needed │
+│ interface StreamChatAuth { │
+│ userId: string; // Supabase user ID │
+│ token: string; // Stream token (investigate: client vs server generation) │
+│ userData: { │
+│ name: string; │
+│ jerseyNumber?: number; │
+│ initials: string; │
+│ }; │
+│ } │
+│ │
+│ Jersey Avatar System │
+│ │
+│ interface JerseyAvatarProps { │
+│ user: EnhancedUserProfile; │
+│ size?: 'small' | 'medium' | 'large'; │
+│ showOnlineStatus?: boolean; │
+│ } │
+│ // Display: Jersey number in orange circle, fallback to initials │
+│ │
+│ State Management │
+│ │
+│ // Integrate with existing React Query pattern │
+│ const useStreamChat = (channelId: string) => { │
+│ // Single hook for all chat state │
+│ // Consistent with existing useTeamPlayers, useUserProfile pattern │
+│ }; │
+│ │
+│ Error Handling Strategy │
+│ │
+│ - Connection Issues: Retry logic with exponential backoff │
+│ - Token Expiry: Auto-refresh integration with Supabase auth │
+│ - Offline Mode: Queue messages, sync when online │
+│ - Error Boundaries: Prevent chat crashes from breaking entire app │
+│ │
+│ Success Metrics │
+│ │
+│ 1. Core Functionality: Messages send/receive reliably │
+│ 2. User Adoption: Team members actively using #general channel │
+│ 3. Performance: No noticeable app slowdown │
+│ 4. Jersey System: Users recognize teammates by jersey numbers │
+│ │
+│ Technical Debt Prevention │
+│ │
+│ - TypeScript First: All components and hooks properly typed │
+│ - Testing: Unit tests for chat utilities, integration tests for flows │
+│ - Documentation: Clear integration points with existing systems │
+│ - Monitoring: Error tracking for real-time features │
+│ │
+│ This MVP approach focuses on getting core chat working solidly before adding basketball-specific features. │
+│ Jersey number avatars provide immediate basketball context without complexity.

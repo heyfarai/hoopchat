@@ -4,6 +4,7 @@ import { supabase, Database } from '../lib/supabase';
 import { getAuthRedirectUrl, getAuthDebugInfo } from '../lib/auth-config';
 import { isDevelopmentMode } from '../lib/dev-mode';
 import { useAuthDev } from './useAuth.dev';
+import { UserProfile } from '../types';
 
 type Profile = Database['public']['Tables']['profiles']['Row'];
 
@@ -50,14 +51,18 @@ function useAuthProduction() {
         .eq('id', userId)
         .single();
 
-      if (error && error.code !== 'PGRST116') {
-        console.warn('Profile table not found, skipping profile load:', error.message);
-        setProfile(null);
-        setLoading(false);
-        return;
+      if (error) {
+        if (error.code === 'PGRST116') {
+          // Profile doesn't exist, this is expected for new users
+          console.log('Profile not found for user, this is normal for new users:', userId);
+          setProfile(null);
+        } else {
+          console.warn('Error loading profile:', error.message);
+          setProfile(null);
+        }
+      } else {
+        setProfile(data);
       }
-
-      setProfile(data);
     } catch (error) {
       console.warn('Error loading profile, continuing without profile:', error);
       setProfile(null);

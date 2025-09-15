@@ -12,13 +12,20 @@ import {
 import { useEnhancedUserProfile } from './useEnhancedUserProfile';
 import { getDevUserId } from '../lib/dev-mode';
 
-// For MVP, we'll use a development token generation
-// TODO: Replace with proper server-side token generation
-const generateDevToken = (userId: string): string => {
-  // This is a development-only token generation
-  // In production, this should be generated server-side
-  const client = getStreamChatClient();
-  return client.devToken(userId);
+// For MVP, we'll use server-side token generation with the secret
+// TODO: Move this to a proper server endpoint for production
+const generateServerToken = (userId: string): string => {
+  const { StreamChat } = require('stream-chat');
+  const apiKey = process.env.EXPO_PUBLIC_STREAMCHAT_ACCESS_KEY;
+  const secret = process.env.EXPO_PUBLIC_STREAMCHAT_ACCESS_SECRET;
+  
+  if (!apiKey || !secret) {
+    throw new Error('Stream Chat API key and secret are required');
+  }
+  
+  // Create a server client instance with the secret for token generation
+  const serverClient = StreamChat.getInstance(apiKey, secret);
+  return serverClient.createToken(userId);
 };
 
 interface StreamChatState {
@@ -49,7 +56,7 @@ export const useStreamChat = () => {
       console.log('useStreamChat: Connecting user to chat');
       setState(prev => ({ ...prev, isConnecting: true, error: null }));
       
-      const token = generateDevToken(userProfile.id);
+      const token = generateServerToken(userProfile.id);
       const client = await withRetry(() => connectUserToChat(userProfile, token));
       
       return client;

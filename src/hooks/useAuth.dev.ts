@@ -1,18 +1,21 @@
 import { useState, useEffect } from 'react';
 import { Session, User } from '@supabase/supabase-js';
 import { Database } from '../lib/supabase';
-import { getDevTeamId, logDevMode } from '../lib/dev-mode';
+import { getDevTeamId, getDevUserId, logDevMode } from '../lib/dev-mode';
 
 type Profile = Database['public']['Tables']['profiles']['Row'];
 
+// Get the actual dev user ID from environment
+const getActualDevUserId = () => getDevUserId() || 'dev-user-123';
+
 // Mock user for development
-const mockUser: User = {
-  id: 'dev-user-123',
+const createMockUser = (): User => ({
+  id: getActualDevUserId(),
   app_metadata: {},
   user_metadata: {},
   aud: 'authenticated',
   created_at: new Date().toISOString(),
-  email: 'dev@hoopchat.com',
+  email: 'dev.player@hoopchat.test',
   phone: '+1234567890',
   confirmation_sent_at: new Date().toISOString(),
   confirmed_at: new Date().toISOString(),
@@ -21,35 +24,34 @@ const mockUser: User = {
   last_sign_in_at: new Date().toISOString(),
   role: 'authenticated',
   updated_at: new Date().toISOString(),
-};
+});
 
 // Mock session for development
-const mockSession: Session = {
-  access_token: 'mock-access-token',
-  refresh_token: 'mock-refresh-token',
-  expires_in: 3600,
-  expires_at: Math.floor(Date.now() / 1000) + 3600,
-  token_type: 'bearer',
-  user: mockUser,
+const createMockSession = (): Session => {
+  const mockUser = createMockUser();
+  return {
+    access_token: 'mock-access-token',
+    refresh_token: 'mock-refresh-token',
+    expires_in: 3600,
+    expires_at: Math.floor(Date.now() / 1000) + 3600,
+    token_type: 'bearer',
+    user: mockUser,
+  };
 };
 
-// Mock profile for development
-const mockProfile: Profile = {
-  id: 'dev-user-123',
+// Mock profile for development - this will be replaced by actual profile data
+const createMockProfile = (): Profile => ({
+  id: getActualDevUserId(),
   created_at: new Date().toISOString(),
   updated_at: new Date().toISOString(),
-  email: 'dev@hoopchat.com',
+  email: 'dev.player@hoopchat.test',
   first_name: 'Dev',
-  last_name: 'User',
+  last_name: 'Player',
   phone: '+1234567890',
   team_id: getDevTeamId() || null,
-  role: 'parent',
-  notification_preferences: {
-    push_notifications: true,
-    email_notifications: true,
-    sms_notifications: false,
-  },
-};
+  role: 'player',
+  sanity_player_id: null,
+});
 
 export function useAuthDev() {
   const [session, setSession] = useState<Session | null>(null);
@@ -63,11 +65,15 @@ export function useAuthDev() {
     
     // Simulate loading delay
     const timer = setTimeout(() => {
-      setSession(mockSession);
-      setUser(mockUser);
-      setProfile(mockProfile);
+      const session = createMockSession();
+      const user = createMockUser();
+      const profile = createMockProfile();
+      
+      setSession(session);
+      setUser(user);
+      setProfile(profile);
       setLoading(false);
-      console.log('🚀 Dev auth: Mock user authenticated');
+      console.log('🚀 Dev auth: Mock user authenticated with ID:', user.id);
     }, 500);
 
     return () => clearTimeout(timer);
