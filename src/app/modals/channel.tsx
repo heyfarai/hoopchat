@@ -1,10 +1,16 @@
-import { View, StyleSheet } from 'react-native';
-import { Chat, Channel, MessageList, MessageInput, Thread } from 'stream-chat-expo';
-import { useLocalSearchParams, Stack } from 'expo-router';
-import { useStreamChat } from '../../hooks/useStreamChat';
-import { useEffect, useState } from 'react';
-import { Channel as StreamChannel } from 'stream-chat';
-import { HoopChatAvatar } from '../../components/chat/HoopChatAvatar';
+import { View, StyleSheet } from "react-native";
+import {
+  Chat,
+  Channel,
+  MessageList,
+  MessageInput,
+  Thread,
+} from "stream-chat-expo";
+import { useLocalSearchParams, Stack } from "expo-router";
+import { useStreamChat } from "../../hooks/useStreamChat";
+import { useEffect, useState } from "react";
+import { Channel as StreamChannel } from "stream-chat";
+import { HoopChatAvatar } from "../../components/chat/HoopChatAvatar";
 
 export default function ChannelScreen() {
   const { channelId } = useLocalSearchParams<{ channelId: string }>();
@@ -18,11 +24,11 @@ export default function ChannelScreen() {
     const getChannel = async () => {
       try {
         // Get the channel by ID
-        const streamChannel = client.channel('team', channelId);
+        const streamChannel = client.channel("team", channelId);
         await streamChannel.watch();
         setChannel(streamChannel);
       } catch (error) {
-        console.error('Failed to load channel:', error);
+        console.error("Failed to load channel:", error);
       }
     };
 
@@ -36,14 +42,14 @@ export default function ChannelScreen() {
   if (thread) {
     return (
       <View style={styles.container}>
-        <Stack.Screen 
-          options={{ 
-            title: 'Thread',
-            headerBackTitle: channel.data?.name || 'Channel'
-          }} 
+        <Stack.Screen
+          options={{
+            title: "Thread",
+            headerBackTitle: channel.data?.name || "Channel",
+          }}
         />
         <Chat client={client as any}>
-          <Channel 
+          <Channel
             channel={channel as any}
             MessageAvatar={HoopChatAvatar}
             threadList
@@ -60,21 +66,24 @@ export default function ChannelScreen() {
 
   return (
     <View style={styles.container}>
-      <Stack.Screen 
-        options={{ 
-          title: (channel.data as any)?.name || 'Channel',
-          headerBackTitle: 'Chat'
-        }} 
+      <Stack.Screen
+        options={{
+          title: (channel.data as any)?.name || "Channel",
+          headerBackTitle: "Chat",
+        }}
       />
       <Chat client={client as any}>
-        <Channel 
+        <Channel
           channel={channel as any}
           MessageAvatar={HoopChatAvatar}
         >
-        <MessageList 
-          onThreadSelect={(thread) => setThread(thread)}
-        />
-        <MessageInput />
+          <MessageList onThreadSelect={(thread) => setThread(thread)} />
+          <MessageInput
+            additionalTextInputProps={{
+              returnKeyType: "send",
+              blurOnSubmit: false,
+            }}
+          />
         </Channel>
       </Chat>
     </View>
@@ -84,10 +93,10 @@ export default function ChannelScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f9fafb',
+    backgroundColor: "#f9fafb",
   },
   loading: {
     flex: 1,
-    backgroundColor: '#f9fafb',
+    backgroundColor: "#f9fafb",
   },
 });
