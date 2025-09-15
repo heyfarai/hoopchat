@@ -12,20 +12,21 @@ import {
 import { useEnhancedUserProfile } from './useEnhancedUserProfile';
 import { getDevUserId } from '../lib/dev-mode';
 
-// For MVP, we'll use server-side token generation with the secret
-// TODO: Move this to a proper server endpoint for production
-const generateServerToken = (userId: string): string => {
-  const { StreamChat } = require('stream-chat');
-  const apiKey = process.env.EXPO_PUBLIC_STREAMCHAT_ACCESS_KEY;
-  const secret = process.env.EXPO_PUBLIC_STREAMCHAT_ACCESS_SECRET;
+// For MVP development, we'll use a mock token approach
+// TODO: Implement proper server-side token generation endpoint
+const generateMockToken = (userId: string): string => {
+  // For now, return a development token that should work with Stream Chat
+  // In a real implementation, this would be generated server-side
+  const client = getStreamChatClient();
   
-  if (!apiKey || !secret) {
-    throw new Error('Stream Chat API key and secret are required');
+  try {
+    // Try to use devToken if development tokens are allowed
+    return client.devToken(userId);
+  } catch (error) {
+    // If dev tokens fail, we need a proper server endpoint
+    console.log('Dev tokens not allowed, would need server endpoint in production');
+    throw new Error('Development tokens not allowed. Server-side token generation required.');
   }
-  
-  // Create a server client instance with the secret for token generation
-  const serverClient = StreamChat.getInstance(apiKey, secret);
-  return serverClient.createToken(userId);
 };
 
 interface StreamChatState {
@@ -56,7 +57,7 @@ export const useStreamChat = () => {
       console.log('useStreamChat: Connecting user to chat');
       setState(prev => ({ ...prev, isConnecting: true, error: null }));
       
-      const token = generateServerToken(userProfile.id);
+      const token = generateMockToken(userProfile.id);
       const client = await withRetry(() => connectUserToChat(userProfile, token));
       
       return client;
