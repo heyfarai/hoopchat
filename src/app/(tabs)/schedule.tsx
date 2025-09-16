@@ -276,6 +276,7 @@ export default function ScheduleTab() {
         {/* Today FAB */}
         <TouchableOpacity
           style={styles.todayButton}
+          className="bg-blue-500"
           onPress={scrollToToday}
         >
           <Text style={styles.todayButtonText}>Next</Text>
@@ -381,7 +382,6 @@ const styles = StyleSheet.create({
     position: "absolute",
     bottom: 20,
     right: 20,
-    backgroundColor: "#f97316",
     width: 56,
     height: 56,
     borderRadius: 28,

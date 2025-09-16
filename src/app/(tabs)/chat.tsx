@@ -26,8 +26,8 @@ export default function ChatTab() {
   // Error state - for MVP, show development message instead of error
   if (error) {
     return (
-      <View style={styles.errorContainer}>
-        <Text style={styles.errorTitle}>🏀 HoopChat MVP</Text>
+      <View className="flex-1 items-center justify-center bg-red-50 px-5">
+        <Text className="text-xl font-bold text-red-600 mb-2 text-center">🏀 HoopChat MVP</Text>
         <Text style={styles.errorMessage}>Chat system ready for testing!</Text>
         <Text style={styles.successMessage}>
           ✅ Jersey Avatar: {userProfile?.displayJersey || "Loading..."}

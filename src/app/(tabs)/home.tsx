@@ -68,7 +68,7 @@ export default function HomeTab() {
 
   return (
     <ScrollView
-      style={styles.container}
+      className="flex-1 bg-gray-50"
       contentContainerStyle={styles.scrollContent}
     >
       {/* Enhanced Profile Information */}
