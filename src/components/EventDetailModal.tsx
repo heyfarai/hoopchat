@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   View,
   Text,
@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   ScrollView,
   Pressable,
+  Alert,
 } from "react-native";
 import {
   EnhancedEvent,
@@ -16,6 +17,7 @@ import {
   getEventTypeIcon,
 } from "../hooks/useTeamEvents";
 import { RSVPResponse } from "../types";
+import { useNotifications } from "../hooks/useNotifications";
 
 interface EventDetailModalProps {
   event: EnhancedEvent | null;
@@ -30,7 +32,44 @@ export function EventDetailModal({
   onClose,
   onRSVPPress,
 }: EventDetailModalProps) {
+  const { scheduleEventReminder, hasPermission } = useNotifications();
+  const [reminderSet, setReminderSet] = useState(false);
+  
   if (!event) return null;
+  
+  const handleSetReminder = async (minutes: number) => {
+    if (!hasPermission) {
+      Alert.alert(
+        "Notifications Required",
+        "Please enable notifications to set reminders for events.",
+        [
+          { text: "Cancel", style: "cancel" },
+          { text: "Settings", onPress: () => {
+            // TODO: Open app settings
+            console.log("Open settings");
+          }},
+        ]
+      );
+      return;
+    }
+
+    try {
+      const eventDate = new Date(event.dateTime);
+      const eventTitle = getEventTitle(event);
+      
+      await scheduleEventReminder(eventTitle, eventDate, minutes);
+      setReminderSet(true);
+      
+      Alert.alert(
+        "Reminder Set! ⏰",
+        `You'll be notified ${minutes} minutes before ${eventTitle}`,
+        [{ text: "OK" }]
+      );
+    } catch (error) {
+      console.error("Error setting reminder:", error);
+      Alert.alert("Error", "Failed to set reminder. Please try again.");
+    }
+  };
 
   const formatDateTime = (dateTime: string, endDateTime?: string) => {
     const start = new Date(dateTime);
@@ -299,6 +338,31 @@ export function EventDetailModal({
             </View>
           )}
 
+          {/* Event Reminder Section */}
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Set Reminder ⏰</Text>
+            <Text style={styles.sectionDescription}>
+              Get notified before the event starts
+            </Text>
+            <View style={styles.reminderButtons}>
+              {[15, 30, 60].map((minutes) => (
+                <TouchableOpacity
+                  key={minutes}
+                  style={[styles.reminderButton, reminderSet && styles.reminderButtonDisabled]}
+                  onPress={() => handleSetReminder(minutes)}
+                  disabled={reminderSet}
+                >
+                  <Text style={[styles.reminderButtonText, reminderSet && styles.reminderButtonTextDisabled]}>
+                    {minutes} min
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+            {reminderSet && (
+              <Text style={styles.reminderSetText}>✅ Reminder set!</Text>
+            )}
+          </View>
+
           {/* Attendees Section */}
           {event.attendees && event.attendees.length > 0 && (
             <View style={styles.section}>
@@ -527,5 +591,34 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: "600",
     color: "white",
+  },
+  reminderButtons: {
+    flexDirection: "row",
+    gap: 12,
+    marginBottom: 12,
+  },
+  reminderButton: {
+    backgroundColor: "#f97316",
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 16,
+    alignItems: "center",
+  },
+  reminderButtonDisabled: {
+    backgroundColor: "#444",
+  },
+  reminderButtonText: {
+    color: "white",
+    fontSize: 14,
+    fontWeight: "600",
+  },
+  reminderButtonTextDisabled: {
+    color: "#999",
+  },
+  reminderSetText: {
+    fontSize: 14,
+    color: "#4ade80",
+    fontWeight: "500",
+    textAlign: "center",
   },
 });

@@ -3,6 +3,7 @@
     "name": "HoopChat",
     "slug": "hoopchat",
     "version": "1.0.0",
+    "owner": "heyfarai",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
@@ -14,19 +15,77 @@
       "resizeMode": "contain",
       "backgroundColor": "#ffffff"
     },
+    "notification": {
+      "color": "#f97316"
+    },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.hoopchat.app"
+      "bundleIdentifier": "com.hoopchat.app",
+      "infoPlist": {
+        "UIBackgroundModes": [
+          "background-processing",
+          "remote-notification"
+        ]
+      }
     },
     "android": {
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
-      "package": "com.hoopchat.app"
+      "package": "com.hoopchat.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#ffffff"
+      },
+      "permissions": [
+        "RECEIVE_BOOT_COMPLETED",
+        "WAKE_LOCK",
+        "VIBRATE"
+      ],
+      "notificationChannels": [
+        {
+          "id": "messages",
+          "name": "Messages",
+          "description": "Chat messages and direct messages",
+          "importance": "high",
+          "sound": true,
+          "vibrate": true
+        },
+        {
+          "id": "events",
+          "name": "Events",
+          "description": "Game and practice reminders",
+          "importance": "high",
+          "sound": true,
+          "vibrate": true
+        },
+        {
+          "id": "team",
+          "name": "Team Updates",
+          "description": "Team announcements and updates",
+          "importance": "default",
+          "sound": true,
+          "vibrate": false
+        }
+      ]
     },
-    "web": {
-    },
+    "web": {},
     "plugins": [
-      "expo-router"
-    ]
+      "expo-router",
+      "expo-secure-store",
+      "expo-dev-client",
+      [
+        "expo-notifications",
+        {
+          "color": "#f97316",
+          "mode": "production"
+        }
+      ]
+    ],
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "8cecb18f-d40d-4d85-a996-c65438dda869"
+      }
+    }
   }
 }

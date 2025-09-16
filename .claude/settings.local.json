@@ -51,7 +51,12 @@
       "mcp__sanity__get_initial_context",
       "WebFetch(domain:www.nativewind.dev)",
       "Bash(git switch:*)",
-      "Bash(npm view:*)"
+      "Bash(npm view:*)",
+      "Bash(npx expo:*)",
+      "Bash(eas build:configure)",
+      "Bash(eas project:create:*)",
+      "Bash(eas:*)",
+      "Bash(xcrun devicectl list:*)"
     ],
     "deny": [],
     "ask": []

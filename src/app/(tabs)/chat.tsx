@@ -2,6 +2,7 @@ import { View, Text, StyleSheet, ActivityIndicator } from "react-native";
 import { Chat, ChannelList } from "stream-chat-expo";
 import { useStreamChat } from "../../hooks/useStreamChat";
 import { useRouter } from "expo-router";
+import { NotificationTestButton } from "../../components/NotificationTestButton";
 
 export default function ChatTab() {
   const router = useRouter();
@@ -62,6 +63,7 @@ export default function ChatTab() {
   // Use Stream's built-in ChannelList component
   return (
     <View style={styles.container}>
+      <NotificationTestButton />
       <Chat client={client as any}>
         <ChannelList
           filters={{

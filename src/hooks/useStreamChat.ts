@@ -1,10 +1,11 @@
 import { useState, useEffect } from "react";
-import { StreamChat, Channel } from "stream-chat";
+import { StreamChat, Channel, Event } from "stream-chat";
 import { useEnhancedUserProfile } from "./useEnhancedUserProfile";
 import { useDevUserId } from "./useDevUserId";
 import { isDevelopmentMode, onUserSwitch } from "../lib/dev-mode";
 import { getStreamChatClient, mapUserToStreamChat } from "../lib/streamChat";
 import { supabase } from "../lib/supabase";
+import { notificationService } from "../lib/notifications";
 
 export const useStreamChat = () => {
   const { userId, isLoading: userIdLoading } = useDevUserId();
@@ -68,7 +69,7 @@ export const useStreamChat = () => {
 
   // Connect to Stream Chat when user profile is loaded
   useEffect(() => {
-    if (!userProfile || profileLoading || userIdLoading || isConnecting) return;
+    if (!userProfile || profileLoading || userIdLoading || isConnecting || isConnected) return;
 
     const connectToStreamChat = async () => {
       try {
@@ -96,6 +97,28 @@ export const useStreamChat = () => {
 
         setClient(streamClient);
         setIsConnected(true);
+        
+        // Set up notification listeners for new messages
+        streamClient.on('message.new', (event: Event) => {
+          // Only notify if message is not from current user
+          if (event.user?.id !== userProfile.id) {
+            const senderName = event.user?.name || 'Someone';
+            const messageText = event.message?.text || 'New message';
+            const channelName = event.channel?.data?.name;
+            const channelId = event.channel?.id;
+
+            if (channelId) {
+              notificationService.notifyMessage(
+                userProfile.id,
+                senderName,
+                messageText,
+                channelId,
+                channelName
+              ).catch(console.error);
+            }
+          }
+        });
+
         console.log(
           "StreamChat: ✅ Client connected! Channels configured via Stream dashboard."
         );
@@ -108,7 +131,7 @@ export const useStreamChat = () => {
     };
 
     connectToStreamChat();
-  }, [userProfile, profileLoading, userIdLoading, userId]);
+  }, [userProfile?.id, profileLoading, userIdLoading, isConnected]);
 
   // Listen for user switches and reconnect
   useEffect(() => {
