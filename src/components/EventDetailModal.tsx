@@ -1,4 +1,4 @@
-import React from 'react';
+import React from "react";
 import {
   View,
   Text,
@@ -7,9 +7,15 @@ import {
   TouchableOpacity,
   ScrollView,
   Pressable,
-} from 'react-native';
-import { EnhancedEvent, EventAttendee, getEventTitle, getLocationAddress, getEventTypeIcon } from '../hooks/useTeamEvents';
-import { RSVPResponse } from '../types';
+} from "react-native";
+import {
+  EnhancedEvent,
+  EventAttendee,
+  getEventTitle,
+  getLocationAddress,
+  getEventTypeIcon,
+} from "../hooks/useTeamEvents";
+import { RSVPResponse } from "../types";
 
 interface EventDetailModalProps {
   event: EnhancedEvent | null;
@@ -29,58 +35,58 @@ export function EventDetailModal({
   const formatDateTime = (dateTime: string, endDateTime?: string) => {
     const start = new Date(dateTime);
     const options: Intl.DateTimeFormatOptions = {
-      weekday: 'long',
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-      hour: 'numeric',
-      minute: '2-digit',
+      weekday: "long",
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
     };
-    
-    let timeString = start.toLocaleDateString('en-US', options);
-    
+
+    let timeString = start.toLocaleDateString("en-US", options);
+
     if (endDateTime) {
       const end = new Date(endDateTime);
-      const endTime = end.toLocaleTimeString('en-US', {
-        hour: 'numeric',
-        minute: '2-digit',
+      const endTime = end.toLocaleTimeString("en-US", {
+        hour: "numeric",
+        minute: "2-digit",
       });
       timeString += ` – ${endTime}`;
     }
-    
+
     return timeString;
   };
-
 
   const eventIcon = getEventTypeIcon(event.type);
 
   const getRSVPCount = (rsvpStatus: RSVPResponse | null) => {
-    return event.attendees.filter(attendee => attendee.rsvp === rsvpStatus).length;
+    return event.attendees.filter((attendee) => attendee.rsvp === rsvpStatus)
+      .length;
   };
 
   const renderAttendeesSummary = () => {
-    const going = getRSVPCount('going');
-    const maybe = getRSVPCount('maybe');
-    const notGoing = getRSVPCount('not_going');
+    const going = getRSVPCount("going");
+    const maybe = getRSVPCount("maybe");
+    const notGoing = getRSVPCount("not_going");
     const noResponse = getRSVPCount(null);
 
     return (
       <View style={styles.attendeesSummary}>
         <View style={styles.summaryItem}>
-          <View style={[styles.summaryDot, { backgroundColor: '#28a745' }]} />
+          <View style={[styles.summaryDot, { backgroundColor: "#28a745" }]} />
           <Text style={styles.summaryText}>{going} Going</Text>
         </View>
         <View style={styles.summaryItem}>
-          <View style={[styles.summaryDot, { backgroundColor: '#ffc107' }]} />
+          <View style={[styles.summaryDot, { backgroundColor: "#ffc107" }]} />
           <Text style={styles.summaryText}>{maybe} Maybe</Text>
         </View>
         <View style={styles.summaryItem}>
-          <View style={[styles.summaryDot, { backgroundColor: '#dc3545' }]} />
+          <View style={[styles.summaryDot, { backgroundColor: "#dc3545" }]} />
           <Text style={styles.summaryText}>{notGoing} Not Going</Text>
         </View>
         {noResponse > 0 && (
           <View style={styles.summaryItem}>
-            <View style={[styles.summaryDot, { backgroundColor: '#666' }]} />
+            <View style={[styles.summaryDot, { backgroundColor: "#666" }]} />
             <Text style={styles.summaryText}>{noResponse} No Response</Text>
           </View>
         )}
@@ -91,40 +97,40 @@ export function EventDetailModal({
   const AttendeeItem = ({ attendee }: { attendee: EventAttendee }) => {
     const getRSVPIcon = () => {
       switch (attendee.rsvp) {
-        case 'going':
-          return '✓';
-        case 'maybe':
-          return '?';
-        case 'not_going':
-          return '✗';
+        case "going":
+          return "✓";
+        case "maybe":
+          return "?";
+        case "not_going":
+          return "✗";
         default:
-          return '—';
+          return "—";
       }
     };
 
     const getRSVPStyle = () => {
       switch (attendee.rsvp) {
-        case 'going':
-          return [styles.attendeeRSVP, { backgroundColor: '#28a745' }];
-        case 'maybe':
-          return [styles.attendeeRSVP, { backgroundColor: '#ffc107' }];
-        case 'not_going':
-          return [styles.attendeeRSVP, { backgroundColor: '#dc3545' }];
+        case "going":
+          return [styles.attendeeRSVP, { backgroundColor: "#28a745" }];
+        case "maybe":
+          return [styles.attendeeRSVP, { backgroundColor: "#ffc107" }];
+        case "not_going":
+          return [styles.attendeeRSVP, { backgroundColor: "#dc3545" }];
         default:
-          return [styles.attendeeRSVP, { backgroundColor: '#666' }];
+          return [styles.attendeeRSVP, { backgroundColor: "#666" }];
       }
     };
 
     const getRoleIcon = () => {
       switch (attendee.role) {
-        case 'coach':
-          return '🏆';
-        case 'staff':
-          return '📋';
-        case 'guardian':
-          return '👨‍👩‍👧‍👦';
+        case "coach":
+          return "🏆";
+        case "staff":
+          return "📋";
+        case "guardian":
+          return "👨‍👩‍👧‍👦";
         default:
-          return attendee.jerseyNumber ? `#${attendee.jerseyNumber}` : '👤';
+          return attendee.jerseyNumber ? `#${attendee.jerseyNumber}` : "👤";
       }
     };
 
@@ -132,9 +138,7 @@ export function EventDetailModal({
       <View style={styles.attendeeItem}>
         <View style={styles.attendeeInfo}>
           <View style={styles.attendeeRole}>
-            <Text style={styles.attendeeRoleText}>
-              {getRoleIcon()}
-            </Text>
+            <Text style={styles.attendeeRoleText}>{getRoleIcon()}</Text>
           </View>
           <View style={styles.attendeeDetails}>
             <Text style={styles.attendeeName}>{attendee.name}</Text>
@@ -161,12 +165,18 @@ export function EventDetailModal({
         {/* Header */}
         <View style={styles.header}>
           <Text style={styles.headerTitle}>Event Details</Text>
-          <TouchableOpacity onPress={onClose} style={styles.closeButton}>
+          <TouchableOpacity
+            onPress={onClose}
+            style={styles.closeButton}
+          >
             <Text style={styles.closeButtonText}>✕</Text>
           </TouchableOpacity>
         </View>
 
-        <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
+        <ScrollView
+          style={styles.content}
+          showsVerticalScrollIndicator={false}
+        >
           {/* Event Icon & Type */}
           <View style={styles.eventHeader}>
             <Text style={styles.eventIcon}>{eventIcon}</Text>
@@ -187,9 +197,11 @@ export function EventDetailModal({
           {/* Location */}
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>📍 Location</Text>
-            <Text style={styles.locationName}>{event.location.name}</Text>
-            {event.location.address && (
-              <Text style={styles.locationAddress}>{getLocationAddress(event)}</Text>
+            <Text style={styles.locationName}>{event.location?.name}</Text>
+            {event.location?.address && (
+              <Text style={styles.locationAddress}>
+                {getLocationAddress(event)}
+              </Text>
             )}
           </View>
 
@@ -210,46 +222,71 @@ export function EventDetailModal({
                   style={[
                     styles.segmentButton,
                     styles.segmentButtonLeft,
-                    event.userRSVP === 'going' && styles.segmentButtonSelected
+                    event.userRSVP === "going" && styles.segmentButtonSelected,
                   ]}
-                  onPress={() => onRSVPPress(event._id, event.userRSVP === 'going' ? null : 'going')}
+                  onPress={() =>
+                    onRSVPPress(
+                      event._id,
+                      event.userRSVP === "going" ? null : "going"
+                    )
+                  }
                 >
-                  <Text style={[
-                    styles.segmentButtonText,
-                    event.userRSVP === 'going' && styles.segmentButtonTextSelected
-                  ]}>
+                  <Text
+                    style={[
+                      styles.segmentButtonText,
+                      event.userRSVP === "going" &&
+                        styles.segmentButtonTextSelected,
+                    ]}
+                  >
                     ✓ Going
                   </Text>
                 </TouchableOpacity>
-                
+
                 <TouchableOpacity
                   style={[
                     styles.segmentButton,
                     styles.segmentButtonMiddle,
-                    event.userRSVP === 'maybe' && styles.segmentButtonSelected
+                    event.userRSVP === "maybe" && styles.segmentButtonSelected,
                   ]}
-                  onPress={() => onRSVPPress(event._id, event.userRSVP === 'maybe' ? null : 'maybe')}
+                  onPress={() =>
+                    onRSVPPress(
+                      event._id,
+                      event.userRSVP === "maybe" ? null : "maybe"
+                    )
+                  }
                 >
-                  <Text style={[
-                    styles.segmentButtonText,
-                    event.userRSVP === 'maybe' && styles.segmentButtonTextSelected
-                  ]}>
+                  <Text
+                    style={[
+                      styles.segmentButtonText,
+                      event.userRSVP === "maybe" &&
+                        styles.segmentButtonTextSelected,
+                    ]}
+                  >
                     ? Maybe
                   </Text>
                 </TouchableOpacity>
-                
+
                 <TouchableOpacity
                   style={[
                     styles.segmentButton,
                     styles.segmentButtonRight,
-                    event.userRSVP === 'not_going' && styles.segmentButtonSelected
+                    event.userRSVP === "not_going" &&
+                      styles.segmentButtonSelected,
                   ]}
-                  onPress={() => onRSVPPress(event._id, event.userRSVP === 'not_going' ? null : 'not_going')}
+                  onPress={() =>
+                    onRSVPPress(
+                      event._id,
+                      event.userRSVP === "not_going" ? null : "not_going"
+                    )
+                  }
                 >
-                  <Text style={[
-                    styles.segmentButtonText,
-                    event.userRSVP === 'not_going' && styles.segmentButtonTextSelected
-                  ]}>
+                  <Text
+                    style={[
+                      styles.segmentButtonText,
+                      event.userRSVP === "not_going" &&
+                        styles.segmentButtonTextSelected,
+                    ]}
+                  >
                     ✗ Not Going
                   </Text>
                 </TouchableOpacity>
@@ -271,7 +308,10 @@ export function EventDetailModal({
               {renderAttendeesSummary()}
               <View style={styles.attendeesList}>
                 {event.attendees.map((attendee) => (
-                  <AttendeeItem key={attendee.id} attendee={attendee} />
+                  <AttendeeItem
+                    key={attendee.id}
+                    attendee={attendee}
+                  />
                 ))}
               </View>
             </View>
@@ -285,43 +325,43 @@ export function EventDetailModal({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#1a1a1a',
+    backgroundColor: "#1a1a1a",
   },
   header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     paddingHorizontal: 20,
     paddingVertical: 16,
     paddingTop: 60, // Account for status bar
     borderBottomWidth: 1,
-    borderBottomColor: '#333',
+    borderBottomColor: "#333",
   },
   headerTitle: {
     fontSize: 20,
-    fontWeight: '600',
-    color: 'white',
+    fontWeight: "600",
+    color: "white",
   },
   closeButton: {
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: '#333',
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: "#333",
+    alignItems: "center",
+    justifyContent: "center",
   },
   closeButtonText: {
-    color: 'white',
+    color: "white",
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: "600",
   },
   content: {
     flex: 1,
     paddingHorizontal: 20,
   },
   eventHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     paddingVertical: 24,
   },
   eventIcon: {
@@ -333,14 +373,14 @@ const styles = StyleSheet.create({
   },
   eventTitle: {
     fontSize: 24,
-    fontWeight: '700',
-    color: 'white',
+    fontWeight: "700",
+    color: "white",
     marginBottom: 4,
   },
   eventType: {
     fontSize: 14,
-    fontWeight: '600',
-    color: '#f97316',
+    fontWeight: "600",
+    color: "#f97316",
     letterSpacing: 1,
   },
   section: {
@@ -348,29 +388,29 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 16,
-    fontWeight: '600',
-    color: 'white',
+    fontWeight: "600",
+    color: "white",
     marginBottom: 12,
   },
   sectionContent: {
     fontSize: 16,
-    color: '#ccc',
+    color: "#ccc",
     lineHeight: 24,
   },
   locationName: {
     fontSize: 16,
-    fontWeight: '600',
-    color: 'white',
+    fontWeight: "600",
+    color: "white",
     marginBottom: 4,
   },
   locationAddress: {
     fontSize: 14,
-    color: '#999',
+    color: "#999",
     lineHeight: 20,
   },
   segmentedControl: {
-    flexDirection: 'row',
-    backgroundColor: '#333',
+    flexDirection: "row",
+    backgroundColor: "#333",
     borderRadius: 12,
     padding: 2,
     marginBottom: 12,
@@ -379,8 +419,8 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 12,
     paddingHorizontal: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   segmentButtonLeft: {
     borderTopLeftRadius: 10,
@@ -389,38 +429,38 @@ const styles = StyleSheet.create({
   segmentButtonMiddle: {
     borderLeftWidth: 1,
     borderRightWidth: 1,
-    borderColor: '#444',
+    borderColor: "#444",
   },
   segmentButtonRight: {
     borderTopRightRadius: 10,
     borderBottomRightRadius: 10,
   },
   segmentButtonSelected: {
-    backgroundColor: '#f97316',
+    backgroundColor: "#f97316",
   },
   segmentButtonText: {
     fontSize: 14,
-    fontWeight: '600',
-    color: '#ccc',
+    fontWeight: "600",
+    color: "#ccc",
   },
   segmentButtonTextSelected: {
-    color: 'white',
+    color: "white",
   },
   rsvpHint: {
     fontSize: 12,
-    color: '#666',
-    textAlign: 'center',
-    fontStyle: 'italic',
+    color: "#666",
+    textAlign: "center",
+    fontStyle: "italic",
   },
   attendeesSummary: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+    flexDirection: "row",
+    flexWrap: "wrap",
     gap: 16,
     marginBottom: 16,
   },
   summaryItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 6,
   },
   summaryDot: {
@@ -430,62 +470,62 @@ const styles = StyleSheet.create({
   },
   summaryText: {
     fontSize: 14,
-    color: '#ccc',
-    fontWeight: '500',
+    color: "#ccc",
+    fontWeight: "500",
   },
   attendeesList: {
     gap: 8,
   },
   attendeeItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: '#2a2a2a',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    backgroundColor: "#2a2a2a",
     padding: 12,
     borderRadius: 8,
   },
   attendeeInfo: {
     flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 12,
   },
   attendeeRole: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#444',
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: "#444",
+    alignItems: "center",
+    justifyContent: "center",
   },
   attendeeRoleText: {
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: "600",
   },
   attendeeDetails: {
     flex: 1,
   },
   attendeeName: {
     fontSize: 15,
-    fontWeight: '600',
-    color: 'white',
+    fontWeight: "600",
+    color: "white",
     marginBottom: 2,
   },
   attendeeRoleLabel: {
     fontSize: 12,
-    color: '#999',
-    textTransform: 'capitalize',
+    color: "#999",
+    textTransform: "capitalize",
   },
   attendeeRSVP: {
     width: 28,
     height: 28,
     borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   attendeeRSVPText: {
     fontSize: 14,
-    fontWeight: '600',
-    color: 'white',
+    fontWeight: "600",
+    color: "white",
   },
 });

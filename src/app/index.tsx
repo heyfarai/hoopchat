@@ -20,12 +20,12 @@ export default function IndexScreen() {
     if (!loading) {
       if (isDevelopmentMode()) {
         console.log(
-          "Index: Development mode - bypassing auth, redirecting to home"
+          "Index: Development mode - bypassing auth, redirecting to chat"
         );
-        router.replace("/(tabs)/home");
+        router.replace("/(tabs)/chat");
       } else if (session) {
-        console.log("Index: Redirecting to home with session");
-        router.replace("/(tabs)/home");
+        console.log("Index: Redirecting to chat with session");
+        router.replace("/(tabs)/chat");
       } else {
         console.log("Index: Redirecting to login - no session");
         router.replace("/(auth)/login");

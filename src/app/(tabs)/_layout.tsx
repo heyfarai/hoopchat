@@ -12,16 +12,16 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="schedule"
+        name="chat"
         options={{
-          title: 'Schedule',
+          title: 'Chat',
           tabBarIcon: () => null,
         }}
       />
       <Tabs.Screen
-        name="chat"
+        name="schedule"
         options={{
-          title: 'Chat',
+          title: 'Schedule',
           tabBarIcon: () => null,
         }}
       />

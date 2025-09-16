@@ -47,7 +47,8 @@
       "WebFetch(domain:docs.expo.dev)",
       "Bash(npx expo run:*)",
       "Read(//Users/farai/Downloads/**)",
-      "Read(//Users/farai/Dev/nchc/**)"
+      "Read(//Users/farai/Dev/nchc/**)",
+      "mcp__sanity__get_initial_context"
     ],
     "deny": [],
     "ask": []

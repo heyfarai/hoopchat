@@ -10,14 +10,14 @@ import {
 } from "react-native";
 import { EventCard } from "../../components/EventCard";
 import { EventDetailModal } from "../../components/EventDetailModal";
-import { 
-  useTeamEvents, 
+import {
+  useTeamEvents,
   useUpdateRSVP,
   getEventTitle,
   getLocationAddress,
   getEventTypeIcon,
   type EnhancedEvent,
-  type RSVPResponse 
+  type RSVPResponse,
 } from "../../hooks/useTeamEvents";
 import {
   groupEventsByWeek,
@@ -27,10 +27,12 @@ import {
 
 export default function ScheduleTab() {
   // TODO: Get actual team ID from user's team membership
-  const TEAM_ID = "your-team-id"; // Replace with real team ID
-  
+  const TEAM_ID = "Ayz0qkvWb6walzY5rYhO0r"; // Precision Heat team for testing
+
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedEvent, setSelectedEvent] = useState<EnhancedEvent | null>(null);
+  const [selectedEvent, setSelectedEvent] = useState<EnhancedEvent | null>(
+    null
+  );
   const [modalVisible, setModalVisible] = useState(false);
   const flatListRef = useRef<FlatList>(null);
 
@@ -41,12 +43,12 @@ export default function ScheduleTab() {
   // Process events into week groups
   const filteredEvents = events.filter((event) => {
     if (searchQuery === "") return true;
-    
+
     const searchLower = searchQuery.toLowerCase();
     const eventTitle = getEventTitle(event).toLowerCase();
-    const locationName = event.location.name.toLowerCase();
+    const locationName = event.location?.name?.toLowerCase() || "";
     const opponent = event.opponent?.toLowerCase() || "";
-    
+
     return (
       eventTitle.includes(searchLower) ||
       locationName.includes(searchLower) ||
@@ -134,12 +136,14 @@ export default function ScheduleTab() {
   ) => {
     try {
       await updateRSVP({ eventId, response: currentRSVP });
-      
+
       // Show feedback
-      const responseText = currentRSVP ? currentRSVP.replace("_", " ") : "no response";
+      const responseText = currentRSVP
+        ? currentRSVP.replace("_", " ")
+        : "no response";
       console.log(`RSVP updated to: ${responseText}`);
     } catch (error) {
-      console.error('Failed to update RSVP:', error);
+      console.error("Failed to update RSVP:", error);
       // In production, show user-friendly error message
     }
   };
@@ -234,35 +238,39 @@ export default function ScheduleTab() {
         ) : error ? (
           <View style={styles.errorContainer}>
             <Text style={styles.errorText}>Failed to load events</Text>
-            <Text style={styles.errorSubtext}>Please check your connection and try again</Text>
+            <Text style={styles.errorSubtext}>
+              Please check your connection and try again
+            </Text>
           </View>
         ) : events.length === 0 ? (
           <View style={styles.emptyContainer}>
             <Text style={styles.emptyText}>No events scheduled</Text>
-            <Text style={styles.emptySubtext}>Events will appear here when added</Text>
+            <Text style={styles.emptySubtext}>
+              Events will appear here when added
+            </Text>
           </View>
         ) : (
           <FlatList
-          ref={flatListRef}
-          data={flatListData}
-          keyExtractor={(item) =>
-            item.type === "header"
-              ? `header-${item.weekIndex}`
-              : `event-${item.event._id}`
-          }
-          renderItem={renderFlatListItem}
-          style={styles.scrollContainer}
-          showsVerticalScrollIndicator={false}
-          onScrollToIndexFailed={(info) => {
-            // Fallback for scroll to index failures
-            setTimeout(() => {
-              flatListRef.current?.scrollToOffset({
-                offset: info.averageItemLength * info.index,
-                animated: true,
-              });
-            }, 100);
-          }}
-        />
+            ref={flatListRef}
+            data={flatListData}
+            keyExtractor={(item) =>
+              item.type === "header"
+                ? `header-${item.weekIndex}`
+                : `event-${item.event._id}`
+            }
+            renderItem={renderFlatListItem}
+            style={styles.scrollContainer}
+            showsVerticalScrollIndicator={false}
+            onScrollToIndexFailed={(info) => {
+              // Fallback for scroll to index failures
+              setTimeout(() => {
+                flatListRef.current?.scrollToOffset({
+                  offset: info.averageItemLength * info.index,
+                  animated: true,
+                });
+              }, 100);
+            }}
+          />
         )}
 
         {/* Today FAB */}
