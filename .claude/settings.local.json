@@ -48,7 +48,8 @@
       "Bash(npx expo run:*)",
       "Read(//Users/farai/Downloads/**)",
       "Read(//Users/farai/Dev/nchc/**)",
-      "mcp__sanity__get_initial_context"
+      "mcp__sanity__get_initial_context",
+      "WebFetch(domain:www.nativewind.dev)"
     ],
     "deny": [],
     "ask": []
