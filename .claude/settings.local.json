@@ -50,7 +50,8 @@
       "Read(//Users/farai/Dev/nchc/**)",
       "mcp__sanity__get_initial_context",
       "WebFetch(domain:www.nativewind.dev)",
-      "Bash(git switch:*)"
+      "Bash(git switch:*)",
+      "Bash(npm view:*)"
     ],
     "deny": [],
     "ask": []
