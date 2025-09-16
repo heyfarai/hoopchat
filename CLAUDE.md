@@ -412,9 +412,9 @@ import { create, getNumericDate } from 'https://deno.land/x/djwt/mod.ts'
 const jwt = await create(
 { alg: 'HS256', typ: 'JWT' },
 {
-user_id: userId,
+user*id: userId,
 iat: getNumericDate(new Date()),
-exp: getNumericDate(new Date(Date.now() + 24 _ 60 _ 60 \* 1000))
+exp: getNumericDate(new Date(Date.now() + 24 * 60 \_ 60 \* 1000))
 },
 streamSecretKey // Real secret for signing
 )
@@ -437,3 +437,181 @@ The production function would need:
 
 - Real Stream Chat API credentials from your Stream dashboard
 - Keep the same Supabase setup we already have
+
+Schedule Tab Implementation Plan │ │
+│ │ │ │
+│ │ 1. Data Layer Implementation │ │
+│ │ │ │
+│ │ Create RSVP System │ │
+│ │ │ │
+│ │ - Supabase Migration: Create event_rsvps table with user_id, sanity_event_id, response fields │ │
+│ │ - Hook: useEventRSVPs(teamId) for fetching user RSVP responses │ │
+│ │ - Mutation: useUpdateRSVP(eventId, response) for updating RSVP status │ │
+│ │ │ │
+│ │ Event Data Fetching │ │
+│ │ │ │
+│ │ - Hook: useTeamEvents(teamId) using Sanity client with real-time subscriptions │ │
+│ │ - GROQ Query: Fetch events with location references, sorted by dateTime │ │
+│ │ - Integration: Combine Sanity events with Supabase RSVP data │ │
+│ │ │ │
+│ │ 2. Component Architecture │ │
+│ │ │ │
+│ │ Core Components │ │
+│ │ │ │
+│ │ - ScheduleTab.tsx: Main container with search, week grouping logic │ │
+│ │ - WeekSection.tsx: Week header + grouped events │ │
+│ │ - EventListItem.tsx: Individual event card with date box, details, RSVP status │ │
+│ │ - EventDetailModal.tsx: Full event details with location map, RSVP options │ │
+│ │ - TodayFloatingButton.tsx: Quick navigation to today's events │ │
+│ │ │ │
+│ │ UI Components │ │
+│ │ │ │
+│ │ - DateBox.tsx: Reusable date display (day number + day name) │ │
+│ │ - RSVPStatusIndicator.tsx: Visual RSVP status (✓, ✗, ?) │ │
+│ │ - EventSearchBar.tsx: Search/filter functionality │ │
+│ │ │ │
+│ │ 3. Timeline Layout Implementation │ │
+│ │ │ │
+│ │ Week Grouping Logic │ │
+│ │ │ │
+│ │ - Monday-start weeks: Group events by ISO week (Monday start) │ │
+│ │ - Dynamic headers: Generate "Sep 16-22, 2025" format headers │ │
+│ │ - Past/Future events: Include all events, not just upcoming │ │
+│ │ │ │
+│ │ Today Highlighting │ │
+│ │ │ │
+│ │ - Auto-scroll: useEffect + FlatList.scrollToIndex to scroll to today │ │
+│ │ - Special styling: Orange background for today's events │ │
+│ │ - Today badge: "Today ↑" badge overlay │ │
+│ │ │ │
+│ │ RSVP Visual System │ │
+│ │ │ │
+│ │ - Status mapping: going → green ✓, not_going → red ✗, maybe/null → gray ? │ │
+│ │ - Interactive: Tap RSVP indicator to open detail modal with options │ │
+│ │ │ │
+│ │ 4. Features Implementation │ │
+│ │ │ │
+│ │ Search & Filter │ │
+│ │ │ │
+│ │ - Real-time search: Filter events by title, type, opponent, location │ │
+│ │ - Debounced input: Optimize performance with search debouncing │ │
+│ │ - Clear functionality: Easy search reset │ │
+│ │ │ │
+│ │ Auto-Navigation │ │
+│ │ │ │
+│ │ - Scroll to today: On tab focus, scroll to current date │ │
+│ │ - Today FAB: Floating action button for quick today navigation │ │
+│ │ - Smooth animation: Use animated scrolling for better UX │ │
+│ │ │ │
+│ │ Event Detail Modal │ │
+│ │ │ │
+│ │ - Full event info: Date, time, location with map integration │ │
+│ │ - RSVP management: Allow users to update their RSVP status │ │
+│ │ - Calendar integration: "Add to Calendar" functionality │ │
+│ │ - Directions link: Open Maps app for location directions │ │
+│ │ │ │
+│ │ 5. Styling & Animation │ │
+│ │ │ │
+│ │ Theme Integration │ │
+│ │ │ │
+│ │ - Orange accent: Use #f97316 theme color for highlights │ │
+│ │ - Dark timeline: Match the dark theme from HTML example │ │
+│ │ - Consistent spacing: Follow existing app design patterns │ │
+│ │ │ │
+│ │ Micro-interactions │ │
+│ │ │ │
+│ │ - Event tap: Scale animation on event press │ │
+│ │ - RSVP updates: Success feedback animations │ │
+│ │ - Loading states: Skeleton loading for event list │ │
+│ │ - Pull-to-refresh: Standard refresh pattern │ │
+│ │ │ │
+│ │ 6. Data Flow Integration │ │
+│ │ │ │
+│ │ Real-time Updates │ │
+│ │ │ │
+│ │ - Sanity subscriptions: Live event updates from CMS │ │
+│ │ - RSVP sync: Real-time RSVP updates across team │ │
+│ │ - Optimistic updates: Immediate UI feedback for RSVP changes │ │
+│ │ │ │
+│ │ Offline Support │ │
+│ │ │ │
+│ │ - Cached events: React Query caching for offline viewing │ │
+│ │ - RSVP queue: Queue RSVP updates when offline │ │
+│ │ - Sync on reconnect: Automatic sync when connection restored │ │
+│ │ │ │
+│ │ 7. Performance Optimizations │ │
+│ │ │ │
+│ │ Large Event Lists │ │
+│ │ │ │
+│ │ - Virtual scrolling: FlatList with proper optimization │ │
+│ │ - Week-based rendering: Only render visible weeks │ │
+│ │ - Image lazy loading: Lazy load location images/maps │ │
+│ │ │ │
+│ │ Memory Management │ │
+│ │ │ │
+│ │ - Event pagination: Load events in chunks if needed │ │
+│ │ - Image caching: Cache event and location images │ │
+│ │ - Component memoization: Prevent unnecessary re-renders │ │
+│ │ │ │
+│ │ Implementation Order │ │
+│ │ │ │
+│ │ 1. Data layer: RSVP table, hooks, and event fetching │ │
+│ │ 2. Basic timeline: Week grouping and event list rendering │ │
+│ │ 3. Event cards: Individual event styling and today highlighting │ │
+│ │ 4. RSVP system: Status indicators and update functionality │ │
+│ │ 5. Detail modal: Full event details and interactions │ │
+│ │ 6. Search & navigation: Filter functionality and today button │ │
+│ │ 7. Polish & optimization: Animations, loading states, performance tuning │ │
+│ │ │ │
+│ │ This plan creates a fully-featured schedule tab that matches your timeline design while │ │
+│ │ integrating seamlessly with the existing HoopChat architecture.
+
+### Phase 1: Basic Timeline (1-2 days)
+
+Phase 1: Basic Timeline (1-2 days)
+
+Goal: Replace the placeholder schedule tab with a working event list
+
+1. Simple event fetching: Create useTeamEvents() hook that fetches from Sanity
+2. Basic list: FlatList of events with minimal styling (title, date, time)
+3. No RSVP, no grouping - just get events showing
+
+Value: Users can see their team schedule immediately
+
+Phase 2: Timeline UX (1 day)
+
+Goal: Make it look like your design
+
+1. Week grouping: Group events by week with headers
+2. Event cards: Style individual events to match the design
+3. Today highlighting: Special styling for today's events
+4. Auto-scroll to today: Users land on relevant content
+
+Value: Beautiful, usable schedule that users actually want to use
+
+Phase 3: RSVP Core (1 day)
+
+Goal: Essential RSVP functionality
+
+1. Database: Just the event_rsvps table migration
+2. Read-only RSVP: Show user's existing RSVP status (✓, ✗, ?)
+3. Simple toggle: Tap to cycle through going/maybe/not going
+4. No detail modal yet - just inline updates
+
+Value: Core team coordination feature working
+
+Phase 4: Polish & Detail (ongoing)
+
+Add features based on user feedback:
+
+- Event detail modal
+- Search functionality
+- Calendar integration
+- Better animations
+
+Key Senior Dev Principles:
+
+1. Ship working software first - don't build everything at once
+2. Validate assumptions - maybe users don't need complex search initially
+3. Defer complexity - RSVP can start simple, search can be added later
+4. Focus on user value - seeing the schedule is more valuable than perfect animations

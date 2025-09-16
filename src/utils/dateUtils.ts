@@ -1,4 +1,4 @@
-import { MockEvent } from '../data/mockEvents';
+import { EnhancedEvent } from '../hooks/useTeamEvents';
 
 // Get the start of the week (Monday) for a given date
 export function getStartOfWeek(date: Date): Date {
@@ -45,19 +45,19 @@ export function isToday(date: Date): boolean {
 }
 
 // Get today's event ID from a list of events
-export function getTodayEventId(events: MockEvent[]): string | undefined {
+export function getTodayEventId(events: EnhancedEvent[]): string | undefined {
   const todayEvent = events.find(event => isToday(new Date(event.dateTime)));
-  return todayEvent?.id;
+  return todayEvent?._id;
 }
 
 // Group events by week
 export interface WeekGroup {
   weekHeader: string;
-  events: MockEvent[];
+  events: EnhancedEvent[];
   startOfWeek: Date;
 }
 
-export function groupEventsByWeek(events: MockEvent[]): WeekGroup[] {
+export function groupEventsByWeek(events: EnhancedEvent[]): WeekGroup[] {
   // Sort events by date first
   const sortedEvents = [...events].sort((a, b) => 
     new Date(a.dateTime).getTime() - new Date(b.dateTime).getTime()

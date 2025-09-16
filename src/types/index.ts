@@ -10,9 +10,10 @@ export interface UserProfile {
   first_name: string | null;
   last_name: string | null;
   phone: string | null;
-  team_id: string | null;
   role: UserRole;
   sanity_player_id: string | null;
+  jersey_number: number | null;
+  avatar_url: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -31,7 +32,7 @@ export interface GuardianRelationship {
 export interface TeamMembership {
   id: string;
   user_id: string;
-  team_id: string;
+  sanity_team_id: string;
   role: TeamRole;
   is_active: boolean;
   joined_at: string;
@@ -77,26 +78,53 @@ export interface SanityTeam {
 
 export interface SanityEvent {
   _id: string;
-  title: string;
   type: 'game' | 'practice' | 'meeting' | 'tournament';
+  title?: string; // For non-game events
+  game?: SanityGame; // Reference to game when type='game'
+  team: SanityTeam;
   dateTime: string;
   endDateTime?: string;
-  team: SanityTeam;
-  location?: SanityLocation;
-  opponent?: string;
+  location: SanityLocation;
+  arrivalTime?: string;
+  opponent?: string; // For games not in system
   requiresRSVP: boolean;
+  rsvpDeadline?: string;
   description?: string;
-  status: 'scheduled' | 'cancelled' | 'completed';
+  instructions?: string;
+  status: 'scheduled' | 'cancelled' | 'postponed' | 'completed';
+  season?: SanitySeason;
+}
+
+export interface SanityGame {
+  _id: string;
+  homeTeam: SanityTeam;
+  awayTeam: SanityTeam;
+  gameDate: string;
+  gameTime: string;
+  location: SanityLocation;
+  status: string;
+}
+
+export interface SanitySeason {
+  _id: string;
+  name: string;
+  startDate: string;
+  endDate: string;
 }
 
 export interface SanityLocation {
   _id: string;
   name: string;
-  address?: string;
-  coordinates?: {
-    lat: number;
-    lng: number;
+  address?: {
+    street: string;
+    city: string;
+    state: string;
+    postalCode: string;
+    country: string;
   };
+  type?: 'indoor' | 'outdoor';
+  timezone?: string;
+  capacity?: number;
 }
 
 // Database insert/update types
@@ -203,6 +231,7 @@ export interface CreateEventRSVPData {
   user_id: string;
   sanity_event_id: string;
   response: RSVPResponse;
+  notes?: string;
 }
 
 export interface UpdateEventRSVPData {

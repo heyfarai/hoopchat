@@ -45,7 +45,9 @@
       "Bash(yarn install)",
       "WebFetch(domain:raw.githubusercontent.com)",
       "WebFetch(domain:docs.expo.dev)",
-      "Bash(npx expo run:*)"
+      "Bash(npx expo run:*)",
+      "Read(//Users/farai/Downloads/**)",
+      "Read(//Users/farai/Dev/nchc/**)"
     ],
     "deny": [],
     "ask": []

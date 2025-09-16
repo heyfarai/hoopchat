@@ -8,11 +8,11 @@ import {
   ScrollView,
   Pressable,
 } from 'react-native';
-import { MockEvent, EventAttendee } from '../data/mockEvents';
+import { EnhancedEvent, EventAttendee, getEventTitle, getLocationAddress, getEventTypeIcon } from '../hooks/useTeamEvents';
 import { RSVPResponse } from '../types';
 
 interface EventDetailModalProps {
-  event: MockEvent | null;
+  event: EnhancedEvent | null;
   isVisible: boolean;
   onClose: () => void;
   onRSVPPress: (eventId: string, currentRSVP: RSVPResponse | null) => void;
@@ -52,20 +52,7 @@ export function EventDetailModal({
   };
 
 
-  const getEventTypeIcon = () => {
-    switch (event.type) {
-      case 'game':
-        return '🏀';
-      case 'practice':
-        return '🏃‍♂️';
-      case 'meeting':
-        return '👥';
-      case 'tournament':
-        return '🏆';
-      default:
-        return '📅';
-    }
-  };
+  const eventIcon = getEventTypeIcon(event.type);
 
   const getRSVPCount = (rsvpStatus: RSVPResponse | null) => {
     return event.attendees.filter(attendee => attendee.rsvp === rsvpStatus).length;
@@ -182,9 +169,9 @@ export function EventDetailModal({
         <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
           {/* Event Icon & Type */}
           <View style={styles.eventHeader}>
-            <Text style={styles.eventIcon}>{getEventTypeIcon()}</Text>
+            <Text style={styles.eventIcon}>{eventIcon}</Text>
             <View style={styles.eventHeaderText}>
-              <Text style={styles.eventTitle}>{event.title}</Text>
+              <Text style={styles.eventTitle}>{getEventTitle(event)}</Text>
               <Text style={styles.eventType}>{event.type.toUpperCase()}</Text>
             </View>
           </View>
@@ -202,7 +189,7 @@ export function EventDetailModal({
             <Text style={styles.sectionTitle}>📍 Location</Text>
             <Text style={styles.locationName}>{event.location.name}</Text>
             {event.location.address && (
-              <Text style={styles.locationAddress}>{event.location.address}</Text>
+              <Text style={styles.locationAddress}>{getLocationAddress(event)}</Text>
             )}
           </View>
 
@@ -225,7 +212,7 @@ export function EventDetailModal({
                     styles.segmentButtonLeft,
                     event.userRSVP === 'going' && styles.segmentButtonSelected
                   ]}
-                  onPress={() => onRSVPPress(event.id, event.userRSVP === 'going' ? null : 'going')}
+                  onPress={() => onRSVPPress(event._id, event.userRSVP === 'going' ? null : 'going')}
                 >
                   <Text style={[
                     styles.segmentButtonText,
@@ -241,7 +228,7 @@ export function EventDetailModal({
                     styles.segmentButtonMiddle,
                     event.userRSVP === 'maybe' && styles.segmentButtonSelected
                   ]}
-                  onPress={() => onRSVPPress(event.id, event.userRSVP === 'maybe' ? null : 'maybe')}
+                  onPress={() => onRSVPPress(event._id, event.userRSVP === 'maybe' ? null : 'maybe')}
                 >
                   <Text style={[
                     styles.segmentButtonText,
@@ -257,7 +244,7 @@ export function EventDetailModal({
                     styles.segmentButtonRight,
                     event.userRSVP === 'not_going' && styles.segmentButtonSelected
                   ]}
-                  onPress={() => onRSVPPress(event.id, event.userRSVP === 'not_going' ? null : 'not_going')}
+                  onPress={() => onRSVPPress(event._id, event.userRSVP === 'not_going' ? null : 'not_going')}
                 >
                   <Text style={[
                     styles.segmentButtonText,

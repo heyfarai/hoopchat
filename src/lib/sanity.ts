@@ -94,21 +94,194 @@ export const queries = {
     return `
       *[_type == "event" && team._ref == "${teamId}" ${dateFilter}] | order(dateTime asc) {
         _id,
-        title,
         type,
+        title,
+        game-> {
+          _id,
+          homeTeam-> { _id, name, shortName },
+          awayTeam-> { _id, name, shortName },
+          gameDate,
+          gameTime,
+          status
+        },
         dateTime,
         endDateTime,
+        arrivalTime,
         location-> {
           _id,
           name,
-          address,
-          coordinates
+          address {
+            street,
+            city,
+            state,
+            postalCode,
+            country
+          },
+          type,
+          timezone,
+          capacity
         },
         opponent,
         requiresRSVP,
+        rsvpDeadline,
         description,
-        status
+        instructions,
+        status,
+        season-> {
+          _id,
+          name,
+          startDate,
+          endDate
+        },
+        team-> {
+          _id,
+          name,
+          shortName,
+          colors
+        }
       }
     `;
   },
+
+  // Get specific event by ID
+  eventById: (eventId: string) => `
+    *[_type == "event" && _id == "${eventId}"][0] {
+      _id,
+      type,
+      title,
+      game-> {
+        _id,
+        homeTeam-> { _id, name, shortName },
+        awayTeam-> { _id, name, shortName },
+        gameDate,
+        gameTime,
+        status
+      },
+      dateTime,
+      endDateTime,
+      arrivalTime,
+      location-> {
+        _id,
+        name,
+        address {
+          street,
+          city,
+          state,
+          postalCode,
+          country
+        },
+        type,
+        timezone,
+        capacity
+      },
+      opponent,
+      requiresRSVP,
+      rsvpDeadline,
+      description,
+      instructions,
+      status,
+      season-> {
+        _id,
+        name,
+        startDate,
+        endDate
+      },
+      team-> {
+        _id,
+        name,
+        shortName,
+        colors
+      }
+    }
+  `,
+
+  // Get all teams
+  allTeams: () => `
+    *[_type == "team"] | order(name asc) {
+      _id,
+      name,
+      shortName,
+      colors,
+      location {
+        city,
+        region,
+        homeVenue-> {
+          _id,
+          name
+        }
+      },
+      status
+    }
+  `,
+
+  // Get team by ID with full details
+  teamById: (teamId: string) => `
+    *[_type == "team" && _id == "${teamId}"][0] {
+      _id,
+      name,
+      shortName,
+      logo,
+      colors,
+      location {
+        city,
+        region,
+        homeVenue-> {
+          _id,
+          name,
+          address
+        }
+      },
+      headCoach,
+      staff[] {
+        name,
+        role,
+        email,
+        phone
+      },
+      status,
+      rosters[] {
+        _key,
+        season-> {
+          _id,
+          name,
+          year,
+          startDate,
+          endDate
+        },
+        players[] {
+          _key,
+          jerseyNumber,
+          position,
+          status,
+          player-> {
+            _id,
+            firstName,
+            lastName,
+            name,
+            personalInfo {
+              dateOfBirth,
+              gradYear,
+              height,
+              weight,
+              hometown,
+              position
+            },
+            photo {
+              asset-> {
+                _id,
+                url
+              }
+            }
+          }
+        },
+        seasonStats {
+          wins,
+          losses,
+          ties,
+          pointsFor,
+          pointsAgainst
+        }
+      }
+    }
+  `,
 };

@@ -10,32 +10,49 @@ import {
 } from "react-native";
 import { EventCard } from "../../components/EventCard";
 import { EventDetailModal } from "../../components/EventDetailModal";
-import { mockEvents, updateMockRSVP } from "../../data/mockEvents";
+import { 
+  useTeamEvents, 
+  useUpdateRSVP,
+  getEventTitle,
+  getLocationAddress,
+  getEventTypeIcon,
+  type EnhancedEvent,
+  type RSVPResponse 
+} from "../../hooks/useTeamEvents";
 import {
   groupEventsByWeek,
   getTodayEventId,
   findNextUpcomingEvent,
 } from "../../utils/dateUtils";
-import { RSVPResponse } from "../../types";
 
 export default function ScheduleTab() {
-  const [events, setEvents] = useState(mockEvents);
+  // TODO: Get actual team ID from user's team membership
+  const TEAM_ID = "your-team-id"; // Replace with real team ID
+  
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedEvent, setSelectedEvent] = useState<
-    (typeof mockEvents)[0] | null
-  >(null);
+  const [selectedEvent, setSelectedEvent] = useState<EnhancedEvent | null>(null);
   const [modalVisible, setModalVisible] = useState(false);
   const flatListRef = useRef<FlatList>(null);
 
+  // Fetch team events
+  const { data: events = [], isLoading, error } = useTeamEvents(TEAM_ID);
+  const { updateRSVP, isUpdating } = useUpdateRSVP();
+
   // Process events into week groups
-  const filteredEvents = events.filter(
-    (event) =>
-      searchQuery === "" ||
-      event.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      event.location.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (event.opponent &&
-        event.opponent.toLowerCase().includes(searchQuery.toLowerCase()))
-  );
+  const filteredEvents = events.filter((event) => {
+    if (searchQuery === "") return true;
+    
+    const searchLower = searchQuery.toLowerCase();
+    const eventTitle = getEventTitle(event).toLowerCase();
+    const locationName = event.location.name.toLowerCase();
+    const opponent = event.opponent?.toLowerCase() || "";
+    
+    return (
+      eventTitle.includes(searchLower) ||
+      locationName.includes(searchLower) ||
+      opponent.includes(searchLower)
+    );
+  });
 
   const weekGroups = groupEventsByWeek(filteredEvents);
   const todayEventId = getTodayEventId(events);
@@ -46,7 +63,7 @@ export default function ScheduleTab() {
     | { type: "header"; weekHeader: string; weekIndex: number }
     | {
         type: "event";
-        event: (typeof mockEvents)[0];
+        event: EnhancedEvent;
         weekIndex: number;
         eventIndex: number;
       };
@@ -111,42 +128,24 @@ export default function ScheduleTab() {
   }, []);
 
   // Handle RSVP updates
-  const handleRSVPPress = (
+  const handleRSVPPress = async (
     eventId: string,
     currentRSVP: RSVPResponse | null
   ) => {
-    // Cycle through RSVP states: null -> going -> maybe -> not_going -> null
-    let nextRSVP: RSVPResponse | null;
-
-    switch (currentRSVP) {
-      case null:
-        nextRSVP = "going";
-        break;
-      case "going":
-        nextRSVP = "maybe";
-        break;
-      case "maybe":
-        nextRSVP = "not_going";
-        break;
-      case "not_going":
-        nextRSVP = null;
-        break;
-      default:
-        nextRSVP = "going";
+    try {
+      await updateRSVP({ eventId, response: currentRSVP });
+      
+      // Show feedback
+      const responseText = currentRSVP ? currentRSVP.replace("_", " ") : "no response";
+      console.log(`RSVP updated to: ${responseText}`);
+    } catch (error) {
+      console.error('Failed to update RSVP:', error);
+      // In production, show user-friendly error message
     }
-
-    // Update mock data
-    const updatedEvents = updateMockRSVP(eventId, nextRSVP);
-    setEvents(updatedEvents);
-
-    // Show feedback
-    const responseText = nextRSVP ? nextRSVP.replace("_", " ") : "no response";
-    // In production, this would be a toast notification
-    console.log(`RSVP updated to: ${responseText}`);
   };
 
   // Handle event press to show modal
-  const handleEventPress = (event: (typeof mockEvents)[0]) => {
+  const handleEventPress = (event: EnhancedEvent) => {
     setSelectedEvent(event);
     setModalVisible(true);
   };
@@ -184,7 +183,7 @@ export default function ScheduleTab() {
       return (
         <EventCard
           event={item.event}
-          isToday={item.event.id === todayEventId}
+          isToday={item.event._id === todayEventId}
           onRSVPPress={handleRSVPPress}
           onEventPress={handleEventPress}
         />
@@ -228,13 +227,28 @@ export default function ScheduleTab() {
 
       {/* Content */}
       <View style={styles.content}>
-        <FlatList
+        {isLoading ? (
+          <View style={styles.loadingContainer}>
+            <Text style={styles.loadingText}>Loading events...</Text>
+          </View>
+        ) : error ? (
+          <View style={styles.errorContainer}>
+            <Text style={styles.errorText}>Failed to load events</Text>
+            <Text style={styles.errorSubtext}>Please check your connection and try again</Text>
+          </View>
+        ) : events.length === 0 ? (
+          <View style={styles.emptyContainer}>
+            <Text style={styles.emptyText}>No events scheduled</Text>
+            <Text style={styles.emptySubtext}>Events will appear here when added</Text>
+          </View>
+        ) : (
+          <FlatList
           ref={flatListRef}
           data={flatListData}
           keyExtractor={(item) =>
             item.type === "header"
               ? `header-${item.weekIndex}`
-              : `event-${item.event.id}`
+              : `event-${item.event._id}`
           }
           renderItem={renderFlatListItem}
           style={styles.scrollContainer}
@@ -249,6 +263,7 @@ export default function ScheduleTab() {
             }, 100);
           }}
         />
+        )}
 
         {/* Today FAB */}
         <TouchableOpacity
@@ -387,5 +402,54 @@ const styles = StyleSheet.create({
     color: "white",
     fontSize: 16,
     fontWeight: "600",
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    paddingTop: 100,
+  },
+  loadingText: {
+    color: "white",
+    fontSize: 16,
+    fontWeight: "600",
+  },
+  errorContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    paddingTop: 100,
+    paddingHorizontal: 40,
+  },
+  errorText: {
+    color: "#dc3545",
+    fontSize: 18,
+    fontWeight: "600",
+    textAlign: "center",
+    marginBottom: 8,
+  },
+  errorSubtext: {
+    color: "#999",
+    fontSize: 14,
+    textAlign: "center",
+  },
+  emptyContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    paddingTop: 100,
+    paddingHorizontal: 40,
+  },
+  emptyText: {
+    color: "white",
+    fontSize: 18,
+    fontWeight: "600",
+    textAlign: "center",
+    marginBottom: 8,
+  },
+  emptySubtext: {
+    color: "#999",
+    fontSize: 14,
+    textAlign: "center",
   },
 });

@@ -1,12 +1,12 @@
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { MockEvent } from '../data/mockEvents';
+import { EnhancedEvent, getEventTitle, getLocationAddress, getEventTypeIcon } from '../hooks/useTeamEvents';
 import { RSVPResponse } from '../types';
 
 interface EventCardProps {
-  event: MockEvent;
+  event: EnhancedEvent;
   isToday?: boolean;
   onRSVPPress: (eventId: string, currentRSVP: RSVPResponse | null) => void;
-  onEventPress?: (event: MockEvent) => void;
+  onEventPress?: (event: EnhancedEvent) => void;
 }
 
 export function EventCard({ event, isToday = false, onRSVPPress, onEventPress }: EventCardProps) {
@@ -30,10 +30,8 @@ export function EventCard({ event, isToday = false, onRSVPPress, onEventPress }:
 
   const timeDisplay = endTime ? `${time} – ${endTime}` : time;
 
-  // Event title with opponent for games
-  const eventTitle = event.type === 'game' && event.opponent 
-    ? `${event.title} vs ${event.opponent}`
-    : event.title;
+  // Event title using helper function
+  const eventTitle = getEventTitle(event);
 
   // RSVP indicator
   const getRSVPStyle = () => {
@@ -122,7 +120,7 @@ export function EventCard({ event, isToday = false, onRSVPPress, onEventPress }:
       {/* RSVP status */}
       {event.requiresRSVP && (
         <TouchableOpacity
-          onPress={() => onRSVPPress(event.id, event.userRSVP)}
+          onPress={() => onRSVPPress(event._id, event.userRSVP)}
           style={getRSVPStyle()}
         >
           <Text style={styles.rsvpText}>
