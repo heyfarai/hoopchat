@@ -20,7 +20,7 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.hoopchat.app",
+      "bundleIdentifier": "com.simplehoops.hoopchat",
       "infoPlist": {
         "UIBackgroundModes": [
           "background-processing",
@@ -31,7 +31,7 @@
     "android": {
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
-      "package": "com.hoopchat.app",
+      "package": "com.simplehoops.hoopchat",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"

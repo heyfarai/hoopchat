@@ -56,7 +56,8 @@
       "Bash(eas build:configure)",
       "Bash(eas project:create:*)",
       "Bash(eas:*)",
-      "Bash(xcrun devicectl list:*)"
+      "Bash(xcrun devicectl list:*)",
+      "Bash(gh repo create:*)"
     ],
     "deny": [],
     "ask": []
